@@ -1,62 +1,51 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens — pure black and white.
-
-   There is no hue anywhere in this file. Everything is a value on a single
-   grey ramp, which means state can no longer be signalled by colour. It is
-   signalled instead by:
-
-     - lightness of the fill  (darker fill = louder state, in light mode)
-     - contrast of the text
-     - the words and symbols the components already render (pass/fail, ✓/✗,
-       yes/no, skipped/matched)
-
-   Dark mode is the same ramp inverted: louder states get *lighter* fills.
+   Design tokens for the chapters. The game's own colours are in game.css; these
+   are the quieter version of the same toy-train set, for pages full of numbers.
+   State is never signalled by colour alone: labs also print pass/fail, yes/no.
    --------------------------------------------------------------------------- */
 
 :root {
   --bg: #ffffff;
   --bg-raised: #ffffff;
-  --bg-sunken: #f4f4f4;
-  --bg-code: #f7f7f7;
-  --border: #e3e3e3;
-  --border-strong: #8f8f8f;
+  --bg-sunken: #f1f5ff;
+  --bg-code: #f5f8ff;
+  --border: #d3def3;
+  --border-strong: #7f91b8;
 
-  --text: #000000;
-  --text-muted: #525252;
-  --text-faint: #656565;
+  --text: #14213d;
+  --text-muted: #435173;
+  --text-faint: #586689;
 
-  --accent: #000000;
-  --accent-soft: #e8e8e8;
-  --accent-text: #000000;
+  --accent: #1b62d6;
+  --accent-soft: #e2edff;
+  --accent-text: #0f46a3;
 
-  /* State fills, lightest (calm) to darkest (loud). */
-  --ok: #111111;
-  --ok-soft: #f2f2f2;
-  --info: #1f1f1f;
-  --info-soft: #ebebeb;
-  --warn: #0d0d0d;
-  --warn-soft: #dbdbdb;
-  --bad: #000000;
-  --bad-soft: #c6c6c6;
+  --ok: #0f7a45;
+  --ok-soft: #dcf6e7;
+  --info: #1b62d6;
+  --info-soft: #e2edff;
+  --warn: #8a5a00;
+  --warn-soft: #fff0c2;
+  --bad: #c2261d;
+  --bad-soft: #ffe1dd;
 
   /* Bars and chart marks need to differ from each other at a glance, so they
      get their own ramp rather than reusing the text colours above. */
-  --bar-muted: #cfcfcf;
-  --bar-ok: #9c9c9c;
-  --bar-info: #757575;
-  --bar-warn: #4a4a4a;
-  --bar-bad: #111111;
-  --bar-accent: #000000;
+  --bar-muted: #c9d6ef;
+  --bar-ok: #25a562;
+  --bar-info: #2f86ff;
+  --bar-warn: #ffb000;
+  --bar-bad: #e2483b;
+  --bar-accent: #1b62d6;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-sans-stack), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-mono-stack), ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
-  /* Visual component accents — used ONLY inside mind-map / flow-diagram SVGs.
-     These are the only hues in the entire design system. */
+  /* Accents for the mind-map and flow diagrams. */
   --vis-index: #2563eb;      /* blue — index-side (building structures) */
   --vis-index-soft: #dbeafe;
   --vis-index-text: #1d4ed8;
@@ -71,36 +60,36 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --bg-raised: #0d0d0d;
-    --bg-sunken: #060606;
-    --bg-code: #0a0a0a;
-    --border: #262626;
-    --border-strong: #5e5e5e;
+    --bg: #0d1630;
+    --bg-raised: #142042;
+    --bg-sunken: #101a38;
+    --bg-code: #101a38;
+    --border: #2c3d6b;
+    --border-strong: #6579ab;
 
-    --text: #ffffff;
-    --text-muted: #a3a3a3;
-    --text-faint: #8f8f8f;
+    --text: #f2f6ff;
+    --text-muted: #b4c1e0;
+    --text-faint: #93a3c7;
 
-    --accent: #ffffff;
-    --accent-soft: #232323;
-    --accent-text: #ffffff;
+    --accent: #7db4ff;
+    --accent-soft: #1c3566;
+    --accent-text: #bcd8ff;
 
-    --ok: #f0f0f0;
-    --ok-soft: #171717;
-    --info: #dcdcdc;
-    --info-soft: #1c1c1c;
-    --warn: #f7f7f7;
-    --warn-soft: #262626;
-    --bad: #ffffff;
-    --bad-soft: #333333;
+    --ok: #5fe09a;
+    --ok-soft: #12402b;
+    --info: #7db4ff;
+    --info-soft: #1c3566;
+    --warn: #ffd05c;
+    --warn-soft: #46360e;
+    --bad: #ff9c92;
+    --bad-soft: #4d1a1a;
 
-    --bar-muted: #3a3a3a;
-    --bar-ok: #6b6b6b;
-    --bar-info: #8f8f8f;
-    --bar-warn: #bdbdbd;
-    --bar-bad: #ebebeb;
-    --bar-accent: #ffffff;
+    --bar-muted: #35487a;
+    --bar-ok: #3fc47f;
+    --bar-info: #5a9dff;
+    --bar-warn: #ffc93c;
+    --bar-bad: #ff6f61;
+    --bar-accent: #7db4ff;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 6px 20px rgb(0 0 0 / 0.45);
 
@@ -119,36 +108,36 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --bg-raised: #0d0d0d;
-  --bg-sunken: #060606;
-  --bg-code: #0a0a0a;
-  --border: #262626;
-  --border-strong: #5e5e5e;
+  --bg: #0d1630;
+  --bg-raised: #142042;
+  --bg-sunken: #101a38;
+  --bg-code: #101a38;
+  --border: #2c3d6b;
+  --border-strong: #6579ab;
 
-  --text: #ffffff;
-  --text-muted: #a3a3a3;
-  --text-faint: #8f8f8f;
+  --text: #f2f6ff;
+  --text-muted: #b4c1e0;
+  --text-faint: #93a3c7;
 
-  --accent: #ffffff;
-  --accent-soft: #232323;
-  --accent-text: #ffffff;
+  --accent: #7db4ff;
+  --accent-soft: #1c3566;
+  --accent-text: #bcd8ff;
 
-  --ok: #f0f0f0;
-  --ok-soft: #171717;
-  --info: #dcdcdc;
-  --info-soft: #1c1c1c;
-  --warn: #f7f7f7;
-  --warn-soft: #262626;
-  --bad: #ffffff;
-  --bad-soft: #333333;
+  --ok: #5fe09a;
+  --ok-soft: #12402b;
+  --info: #7db4ff;
+  --info-soft: #1c3566;
+  --warn: #ffd05c;
+  --warn-soft: #46360e;
+  --bad: #ff9c92;
+  --bad-soft: #4d1a1a;
 
-  --bar-muted: #3a3a3a;
-  --bar-ok: #6b6b6b;
-  --bar-info: #8f8f8f;
-  --bar-warn: #bdbdbd;
-  --bar-bad: #ebebeb;
-  --bar-accent: #ffffff;
+  --bar-muted: #35487a;
+  --bar-ok: #3fc47f;
+  --bar-info: #5a9dff;
+  --bar-warn: #ffc93c;
+  --bar-bad: #ff6f61;
+  --bar-accent: #7db4ff;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 6px 20px rgb(0 0 0 / 0.45);
 
@@ -237,6 +226,14 @@ body {
   background: transparent;
 }
 
+.book-h1, .book-h2 { font-family: var(--g-display); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+.book-h1 { font-size: clamp(30px, 4vw, 46px); }
+.book-h2 { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 6px; }
+
+/* Grid children may shrink, so a wide table scrolls instead of widening the page. */
+main .grid > *, main section > * { min-width: 0; }
+main pre { overflow-x: auto; max-width: 100%; }
+
 /* Any wide content scrolls inside its own box; the page never scrolls sideways. */
 .scroll-x {
   overflow-x: auto;
@@ -270,7 +267,6 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
-/* Focus is drawn with the ink colour, since there is no accent hue to use. */
 :where(a, button, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
@@ -345,9 +341,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* ----------------------------------------------------------------
-   Cinematic layer — editorial film language on the same grey ramp.
-   Motion vocabulary: expo-out rises, focus-pull reveals, light
-   beams, tickers, drifting fields. Hues stay confined to --vis-*.
+   Shared motion: rises, reveals, light sweeps and drifting fields.
    ---------------------------------------------------------------- */
 
 :root {
@@ -368,62 +362,14 @@ input[type="range"]::-moz-range-thumb {
   animation-delay: var(--rise-delay, 0ms);
 }
 
-/* Scroll-triggered reveal: the element waits hidden until JS adds
-   .is-visible (IntersectionObserver), then transitions in with an
-   optional stagger via --reveal-delay. */
+/* Scroll-triggered settle: always readable, and slides the last few pixels
+   into place when JS adds .is-visible (IntersectionObserver). */
 .reveal {
-  opacity: 0;
   transform: translateY(var(--reveal-y, 20px));
-  filter: blur(5px);
-  transition:
-    opacity 0.85s var(--ease-cine),
-    transform 0.85s var(--ease-cine),
-    filter 0.85s var(--ease-cine);
+  transition: transform 0.85s var(--ease-cine);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, filter;
 }
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
-  filter: blur(0);
-}
-
-/* Light beam: a soft diagonal stripe of ink sweeping across its box. */
-@keyframes beam-sweep {
-  from { transform: translateX(-130%) skewX(-14deg); }
-  to   { transform: translateX(230%) skewX(-14deg); }
-}
-.beam-sweep {
-  position: absolute;
-  inset: -20% auto -20% 0;
-  width: 34%;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--text) 9%, transparent),
-    transparent
-  );
-  animation: beam-sweep var(--beam-dur, 5.5s) var(--ease-cine) infinite;
-  animation-delay: var(--beam-delay, 0s);
-}
-
-/* Marquee ticker: track holds content twice; sliding one full half loops
-   seamlessly. Duration comes from --ticker-dur. */
-@keyframes ticker-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker-scroll var(--ticker-dur, 36s) linear infinite;
-}
-.ticker-mask {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-}
+.reveal.is-visible { transform: none; }
 
 /* Slow vertical drift for ambient floating chips/tokens. */
 @keyframes float-drift {
@@ -456,29 +402,6 @@ input[type="range"]::-moz-range-thumb {
   animation-delay: var(--signal-delay, 0s);
 }
 
-/* Film grain: a tiled feTurbulence noise plate laid over hero sections.
-   Purely decorative, pointer-transparent, barely-there opacity. */
-.film-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-:root[data-theme="dark"] .film-grain {
-  opacity: 0.07;
-  mix-blend-mode: screen;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .film-grain {
-    opacity: 0.07;
-    mix-blend-mode: screen;
-  }
-}
-
 /* Cursor-tracked spotlight for cards. JS writes --mx/--my on mousemove;
    without them the highlight sits centred and invisible until hover. */
 .spot-card {
@@ -500,21 +423,10 @@ input[type="range"]::-moz-range-thumb {
 }
 .spot-card:hover::before { opacity: 1; }
 
-/* Giant outlined chapter numeral behind title cards. */
-.watermark {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--border);
-  user-select: none;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .pulse, .fade-in, .node-pop, .branch-draw, .flow-march, .node-glow, .strip-slide,
-  .cine-rise, .beam-sweep, .ticker-track, .float-drift, .caret-blink, .signal-dot {
+  .cine-rise, .float-drift, .caret-blink, .signal-dot {
     animation: none;
   }
   /* Reveals must not hide content when motion is off. */

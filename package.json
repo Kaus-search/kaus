@@ -12,7 +12,8 @@
     "test:automaton": "tsx scripts/check-automaton.ts",
     "test:dictionaries": "tsx scripts/check-dictionaries.ts",
     "test:labs": "tsx scripts/check-labs.ts",
-    "test": "npm run typecheck && npm run test:automaton && npm run test:dictionaries && npm run test:engine && npm run test:labs"
+    "test:game": "tsx scripts/check-game.ts",
+    "test": "npm run typecheck && npm run test:automaton && npm run test:dictionaries && npm run test:engine && npm run test:labs && npm run test:game"
   },
   "dependencies": {
     "next": "16.3.0",

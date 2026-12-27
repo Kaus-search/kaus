@@ -1,18 +1,18 @@
 "use client";
 
 /**
- * Cinematic primitives — the motion layer for the site.
+ * The motion layer for the chapters: reveals, card highlights and four
+ * animated walk-throughs.
  *
  * Everything here obeys two rules:
  *
- *   1. The spectacle is real. Chips come from the actual analyzer, scores from
+ *   1. The motion is real. Chips come from the actual analyzer, scores from
  *      the actual BM25 runner, orbits from the actual Levenshtein automaton
  *      walked over the actual term dictionary. Nothing is hardcoded decoration.
  *   2. Motion is deterministic. Every "random-looking" position is derived from
  *      indices with integer math, so server render and hydration agree.
  *
- * Hues stay confined to the --vis-* accents; everything else rides the
- * monochrome ramp from globals.css.
+ * Diagram colours come from the --vis-* accents in globals.css.
  */
 
 import {
@@ -25,7 +25,6 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { CORPUS } from "@/lib/engine/corpus";
 
 // ---------------------------------------------------------------------------
 // Layout primitives
@@ -111,120 +110,6 @@ export function Spotlight({
       style={color ? ({ "--spot-color": color } as CSSProperties) : undefined}
     >
       {children}
-    </div>
-  );
-}
-
-/** Seamless marquee. Children are rendered twice; the track slides exactly one
- *  half per loop, so the seam is invisible. */
-export function Ticker({
-  children,
-  duration = 36,
-  className = "",
-}: {
-  children: ReactNode;
-  /** Seconds per full loop. */
-  duration?: number;
-  className?: string;
-}) {
-  return (
-    <div className={`ticker-mask ${className}`}>
-      <div className="ticker-track" style={{ "--ticker-dur": `${duration}s` } as CSSProperties}>
-        <div className="flex shrink-0 items-center">{children}</div>
-        <div className="flex shrink-0 items-center" aria-hidden="true">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** A soft stripe of light sweeping across the parent (parent must be relative). */
-export function BeamSweep({
-  delay = 0,
-  duration = 5.5,
-  className = "",
-}: {
-  delay?: number;
-  duration?: number;
-  className?: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`beam-sweep ${className}`}
-      style={{ "--beam-delay": `${delay}s`, "--beam-dur": `${duration}s` } as CSSProperties}
-    />
-  );
-}
-
-/** Viewfinder corner brackets — frames a section like a camera shot. */
-export function ViewfinderTicks({ inset = 10 }: { inset?: number }) {
-  const base: CSSProperties = {
-    position: "absolute",
-    width: 14,
-    height: 14,
-    borderColor: "var(--border-strong)",
-    pointerEvents: "none",
-  };
-  return (
-    <div aria-hidden="true">
-      <span style={{ ...base, top: inset, left: inset, borderTop: "1px solid", borderLeft: "1px solid" }} />
-      <span style={{ ...base, top: inset, right: inset, borderTop: "1px solid", borderRight: "1px solid" }} />
-      <span style={{ ...base, bottom: inset, left: inset, borderBottom: "1px solid", borderLeft: "1px solid" }} />
-      <span style={{ ...base, bottom: inset, right: inset, borderBottom: "1px solid", borderRight: "1px solid" }} />
-    </div>
-  );
-}
-
-/** Editorial kicker label: rule — small caps — fading rule. */
-export function SectionKicker({
-  children,
-  tone,
-}: {
-  children: ReactNode;
-  /** Optional accent colour for the text (a --vis-* hue). */
-  tone?: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="h-px w-8 shrink-0" style={{ background: "var(--border-strong)" }} />
-      <span
-        className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em]"
-        style={tone ? { color: tone } : { color: "var(--text-muted)" }}
-      >
-        {children}
-      </span>
-      <span
-        aria-hidden="true"
-        className="h-px flex-1"
-        style={{ background: "linear-gradient(90deg, var(--border), transparent)" }}
-      />
-    </div>
-  );
-}
-
-/** Wraps a section in film language: grain plate + light beam + optional
- *  viewfinder ticks. Content stays above the overlays. */
-export function CinemaFrame({
-  children,
-  className = "",
-  grain = true,
-  beam = true,
-  ticks = false,
-}: {
-  children: ReactNode;
-  className?: string;
-  grain?: boolean;
-  beam?: boolean;
-  ticks?: boolean;
-}) {
-  return (
-    <div className={`relative overflow-hidden ${className}`}>
-      {grain && <div aria-hidden="true" className="film-grain" />}
-      {beam && <BeamSweep />}
-      {ticks && <ViewfinderTicks />}
-      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -617,39 +502,5 @@ export function PointIndexRangeViz() {
         <span className="font-bold text-ink">{cur.count} documents</span>
       </div>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Vignette 4 — CorpusTicker: real documents sliding past like credits
-// ---------------------------------------------------------------------------
-
-export function CorpusTicker() {
-  const rows = useMemo(
-    () =>
-      CORPUS.map((d) => ({
-        id: d.id,
-        title: d.title,
-        status: d.status,
-        price: d.price,
-      })),
-    [],
-  );
-
-  return (
-    <Ticker duration={46}>
-      <span className="flex shrink-0 items-center">
-        {rows.map((r) => (
-          <span key={r.id} className="mx-5 inline-flex items-baseline gap-2 whitespace-nowrap">
-            <span className="font-mono text-[10.5px] text-faint">{r.id}</span>
-            <span className="text-[12.5px] font-medium text-ink">{r.title}</span>
-            <span className="font-mono text-[10.5px] uppercase tracking-wide text-faint">· {r.status}</span>
-            <span className="font-mono text-[10.5px]" style={{ color: "var(--vis-index-text)" }}>
-              ${r.price.toFixed(2)}
-            </span>
-          </span>
-        ))}
-      </span>
-    </Ticker>
   );
 }

@@ -1,35 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Figtree, JetBrains_Mono, Paytone_One } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import { Shell } from "@/components/shell";
+import "./game.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
+const sans = Figtree({ variable: "--font-sans-stack", subsets: ["latin"], display: "swap" });
+const display = Paytone_One({ variable: "--font-display-stack", subsets: ["latin"], weight: "400", display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-mono-stack", subsets: ["latin"], display: "swap" });
 
-const mono = JetBrains_Mono({
-  variable: "--font-mono-stack",
-  subsets: ["latin"],
-  display: "swap",
-});
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 export const metadata: Metadata = {
-  title: {
-    default: "The Search Engines Book",
-    template: "%s · The Search Engines Book",
-  },
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title: { default: "The Search Engines Book", template: "%s · The Search Engines Book" },
   description:
-    "A working search engine you can take apart: inverted index, BM25, Levenshtein automata, FSTs, BKD trees, segments, shards — one interactive lab per chapter.",
+    "Learn how search engines work by building one. Thirteen small puzzles, thirteen wagons, and at the end a train that really searches. Free, in your browser, no sign-up.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply the stored theme before paint so there is no flash. */}
         <script
@@ -38,10 +27,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${mono.variable} antialiased`}>
-        <SmoothScroll />
-        <Shell>{children}</Shell>
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

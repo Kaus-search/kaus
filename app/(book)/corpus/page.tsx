@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
-import type { CSSProperties } from "react";
-import { Reveal, SectionKicker } from "@/components/cinema";
+import { Reveal } from "@/components/motion";
 
 const CorpusExplorer = dynamic(() =>
   import("@/components/corpus-explorer").then((m) => m.CorpusExplorer),
@@ -16,10 +15,8 @@ export default function CorpusPage() {
     <div className="mx-auto max-w-[1480px] px-4 py-6 lg:px-8 lg:py-8">
       <Reveal>
         <header className="mb-6">
-          <SectionKicker>the set · where every scene is shot</SectionKicker>
           <h1
-            className="cine-rise mt-3 text-[26px] font-bold leading-tight tracking-tight text-ink lg:text-[30px]"
-            style={{ "--rise-delay": "80ms", "--rise-y": "14px" } as CSSProperties}
+            className="book-h1"
           >
             The corpus
           </h1>

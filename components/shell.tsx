@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CHAPTERS, PARTS, type Chapter } from "@/lib/chapters";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"];
@@ -12,64 +13,6 @@ const EXTRA_LINKS = [
   { href: "/corpus", label: "The corpus", note: "Every document and field" },
   { href: "/tests", label: "Differential tests", note: "Chapter 42, running live" },
 ];
-
-type Theme = "system" | "light" | "dark";
-
-const THEME_EVENT = "book-theme-change";
-
-/**
- * The theme lives on the `<html>` element, put there by an inline script before
- * first paint so there is no flash. That makes the DOM the source of truth, not
- * React — so we subscribe to it rather than keeping a second copy in state.
- */
-function subscribeToTheme(onChange: () => void): () => void {
-  window.addEventListener(THEME_EVENT, onChange);
-  return () => window.removeEventListener(THEME_EVENT, onChange);
-}
-
-function readTheme(): Theme {
-  const attribute = document.documentElement.getAttribute("data-theme");
-  return attribute === "light" || attribute === "dark" ? attribute : "system";
-}
-
-function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "system" as Theme);
-
-  const apply = (next: Theme) => {
-    if (next === "system") {
-      document.documentElement.removeAttribute("data-theme");
-      localStorage.removeItem("book-theme");
-    } else {
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("book-theme", next);
-    }
-    window.dispatchEvent(new Event(THEME_EVENT));
-  };
-
-  return (
-    <div className="flex gap-0.5 rounded-lg border border-edge bg-sunken p-0.5">
-      {([
-        { id: "light", glyph: "☀", label: "Light" },
-        { id: "system", glyph: "◐", label: "System" },
-        { id: "dark", glyph: "☾", label: "Dark" },
-      ] as const).map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          title={option.label}
-          aria-label={option.label}
-          aria-pressed={theme === option.id}
-          onClick={() => apply(option.id)}
-          className={`rounded-md px-1.5 py-0.5 text-[12px] transition-colors ${
-            theme === option.id ? "bg-raised text-ink shadow-[var(--shadow)]" : "text-faint hover:text-ink"
-          }`}
-        >
-          {option.glyph}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function ChapterLink({ chapter, active }: { chapter: Chapter; active: boolean }) {
   return (
@@ -117,12 +60,12 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <div className="mb-3 space-y-0.5">
           <Link
-            href="/"
+            href="/book"
             className={`block rounded-md px-2 py-[5px] text-[12.5px] font-medium transition-colors ${
-              pathname === "/" ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-sunken hover:text-ink"
+              pathname === "/book" ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-sunken hover:text-ink"
             }`}
           >
-            Overview
+            All chapters
           </Link>
           {EXTRA_LINKS.map((link) => (
             <Link
@@ -144,7 +87,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
           if (visible.length === 0) return null;
           return (
             <div key={part.number} className="mb-3">
-              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
+              <div className="px-2 py-1 text-[12px] font-semibold text-faint">
                 {ROMAN[part.number]} · {part.title}
               </div>
               <div className="space-y-px">
@@ -198,7 +141,7 @@ function ScrollProgress() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px]">
-      <div ref={ref} className="h-full w-full origin-left" style={{ transform: "scaleX(0)", background: "var(--text)" }} />
+      <div ref={ref} className="h-full w-full origin-left" style={{ transform: "scaleX(0)", background: "var(--accent)" }} />
     </div>
   );
 }
@@ -221,19 +164,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </button>
 
           <Link href="/" className="flex items-baseline gap-2">
-            <span className="font-mono text-[15px] font-bold tracking-tight text-ink">The Search Engines Book</span>
-            <span className="hidden text-[11.5px] text-faint sm:inline">
-              building a search engine from first principles
-            </span>
+            <span className="text-[17px] leading-tight text-ink" style={{ fontFamily: "var(--g-display)" }}>The Search Engines Book</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-2">
-            <Link
-              href="/playground"
-              className="hidden rounded-lg border border-edge bg-raised px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:text-ink sm:block"
-            >
-              Playground
-            </Link>
+            <Link href="/" className="g-pill hidden items-center border-edge sm:inline-flex">Play the game</Link>
             <ThemeToggle />
           </div>
         </div>

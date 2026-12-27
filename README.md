@@ -1,32 +1,49 @@
-# Kaus
+# The Search Engines Book
 
-A working search engine, built from first principles, with an interactive lab for every chapter of
-*[Kaus — Building a Search Engine from First Principles](docs/kaus-building-a-search-engine.md)*.
+**Learn how search engines work by building one. As a train.**
 
-Inverted index, BM25, Levenshtein automata, FSTs, BKD trees, a byte-level segment format, and a cluster you
-can break — all implemented in TypeScript, all running in the browser.
+![Playing four levels: opening crates, closing dead tracks, searching a map and tuning BM25](docs/images/preview.gif)
 
-## Why Kaus?
+Thirteen small puzzles, about three minutes each. Every one you solve adds a wagon to your train, and the
+finished train can really search. No sign-up, nothing to install.
 
-**Kaus** is inspired by the Kaus star names in Sagittarius. The name comes from the Arabic *qaws*, meaning “bow” — a useful metaphor for search: aim a query at the right information.
+### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
-The project keeps the same first-principles method: build the simple version, discover the bottleneck, then replace one component at a time until the reason for the advanced structure becomes obvious.
+| | You will | and discover |
+|---|---|---|
+| **Find it** | open crates, cut words, fill drawers, race two trains | the index, analyzers, postings, skipping |
+| **Rank it** | hunt for the word that matters, beat a word stuffer, refuse to open crates | IDF, BM25, WAND |
+| **Forgive it** | repaint signs, close dead tracks, search a map by the box | edit distance, tries and automata, BKD trees |
+| **Keep it running** | merge a crowded yard, outlast a storm, break your own engines | segments, the write-ahead log, replicas |
 
+Each level has its own link, so you can send someone just the one they need. After you win, it tells you what
+you built, what engineers call it, and how Lucene, OpenSearch and
+[Wagon](https://github.com/wagondb/wagondb) do the same thing.
 
-**Nothing on the site is a recorded result.** Every number is computed on load by the same engine the chapter
-is describing. Change a slider and the arithmetic underneath it changes with you.
+## Then open the hood
+
+Behind the game is a complete search engine in TypeScript and a
+[43-chapter book](docs/search-engines-book.md) with a working lab for every chapter: inverted index, BM25,
+Levenshtein automata, FSTs, BKD trees, a byte-level segment format, and a cluster you can break.
+**Nothing is a recorded result.** Change a slider and the arithmetic underneath changes with you.
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # typecheck + the full differential test suite
+npm test         # typecheck, the puzzles, and the full differential test suite
 ```
 
-> **Go edition:** the same engine, ported chapter-by-chapter to Go as a runnable HTTP server — see [`go/README.md`](go/README.md).
+There is also a [Go edition](go/README.md): the same engine, ported chapter by chapter to a small HTTP server.
+
+### Add a level
+
+1. Put the puzzle's rules in `lib/game/puzzles.ts`, and prove it can be solved in `scripts/check-game.ts`.
+2. Describe it in `lib/game/levels.ts`: the hook, the goal, and what the player just built.
+3. Draw it in `components/game/levels/` and register it in `components/game/play.tsx`.
 
 ---
 
-## The idea
+## The method
 
 > Build the simple version → discover the bottleneck → replace one component → understand why the advanced
 > structure exists.
@@ -48,7 +65,7 @@ difference:
 
 ## What is actually implemented
 
-`lib/kaus/` is a search engine with no dependency on React or the DOM. It is the same code that runs in the
+`lib/engine/` is a search engine with no dependency on React or the DOM. It is the same code that runs in the
 Node test scripts and in your browser.
 
 | Chapter | Implementation | File |
@@ -84,11 +101,14 @@ Node test scripts and in your browser.
 
 | Route | What it is |
 |---|---|
-| `/` | The two jobs of a search engine, the question→structure table, and the 15-stage build order |
+| `/` | The game: the map of thirteen levels |
+| `/play/[level]` | One level each, with its own link and share picture |
+| `/play/full-steam` | The finale: a real search, shown wagon by wagon |
+| `/book` | The table of contents, the pipeline and the 15-stage build order |
 | `/ch/[slug]` | All 43 chapters, each with its own interactive lab |
-| `/playground` | The whole engine on one page: query → AST → execution plan → BM25 explanation, with every counter exposed |
+| `/playground` | Query → AST → execution plan → BM25 explanation, with every counter exposed |
 | `/corpus` | Every document, field, mapping and term in the index the labs share |
-| `/tests` | Chapter 42's differential suite, running live in your browser |
+| `/tests` | The differential suite, running live in your browser |
 
 ---
 
@@ -111,6 +131,8 @@ npm run test:dictionaries  # sorted array vs trie vs DAWG vs FST: same language,
 npm run test:engine        # 180 checks — golden corpus, appendix A, boolean algebra,
                            #   codec round-trips, KD/BKD vs full scan, WAND vs exhaustive,
                            #   segment-layout independence, crash recovery, sharding
+npm run test:game          # proves every puzzle is solvable, never starts solved, and
+                           #   that the "best" score shown is the best possible one
 npm run test:labs          # renders all 43 labs, catching runtime errors that a client-only
                            #   component would otherwise hide behind a 200 response
 ```
@@ -134,18 +156,18 @@ A further 237 checks run in the browser at `/tests`.
 
 ```
 app/
-  page.tsx              overview
-  ch/[slug]/page.tsx    all 43 chapters, statically generated
-  playground/           the flagship search UI
-  corpus/               documents, fields and terms
-  tests/                the differential suite
+  page.tsx              the game's map
+  play/                 the thirteen levels and the finale
+  (book)/               chapters, playground, corpus and tests
 components/
+  game/                 the train, the level frame and one file of puzzles per act
   labs/part01…part13    one lab per chapter, grouped by part, lazily loaded
-  ui.tsx                shared primitives
 lib/
-  kaus/               the engine — no React, no DOM, independently testable
+  game/                 puzzle rules, level texts, progress, sound. No React in the rules
+  engine/               the search engine. No React, no DOM, independently testable
   chapters.ts           the table of contents as data
 docs/                   the reference manuscript this is built from
+go/                     the same engine as a small HTTP server
 scripts/                the Node test suites
 ```
 
@@ -153,10 +175,10 @@ scripts/                the Node test suites
 
 ## Notes
 
-- **Pure black and white.** There is no hue anywhere in the stylesheet. State is signalled by fill weight,
-  contrast and the words the components already render (`pass`/`fail`, `✓`/`✗`, `skipped`/`matched`) rather
-  than by colour. Charts use a separate grey ramp, because the state colours are all near-black by design and
-  would otherwise make every bar look identical. Light and dark are the same ramp, inverted.
+- **Progress stays with the player.** Stars live in the browser's local storage. There is no account, no
+  analytics and no server.
+- **Everything is drawn in code.** The train is SVG, and the sounds are made with Web Audio when you play.
+  The only binary assets are the preview above and the font for share pictures (Paytone One, OFL).
 - **The corpus is deliberately constructed.** 28 documents with repeated terms (TF saturation), wildly varying
   field lengths (length normalisation), a misspelled title — `doc-7` — that only fuzzy search can reach,
   shared prefixes (trie and FST), prices (point index) and coordinates (BKD).
