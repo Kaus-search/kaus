@@ -1,24 +1,24 @@
 # The Search Engines Book
 
-**Learn how search engines work by building one. As a train.**
+**How does a search box find the right page? Play thirteen small puzzles and find out. You don't need to know anything about computers.**
 
-![Playing four levels: opening crates, closing dead tracks, searching a map and tuning BM25](docs/images/preview.gif)
+![Playing four levels: opening crates, closing dead tracks, joining stacks of crates and beating a cheat](docs/images/preview.gif)
 
-Thirteen small puzzles, about three minutes each. Every one you solve adds a wagon to your train, and the
-finished train can really search. No sign-up, nothing to install.
+About three minutes a puzzle. Every one you solve adds a wagon to your train, and the finished train can
+really search. Hints are free. No sign-up, nothing to install.
 
 ### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
 | | You will | and discover |
 |---|---|---|
 | **Find it** | open crates, cut words, fill drawers, race two trains | the index, analyzers, postings, skipping |
-| **Rank it** | hunt for the word that matters, beat a word stuffer, refuse to open crates | IDF, BM25, WAND |
+| **Rank it** | hunt for the word that matters, beat a cheat, refuse to open crates | IDF, BM25, WAND |
 | **Forgive it** | repaint signs, close dead tracks, search a map by the box | edit distance, tries and automata, BKD trees |
 | **Keep it running** | merge a crowded yard, outlast a storm, break your own engines | segments, the write-ahead log, replicas |
 
-Each level has its own link, so you can send someone just the one they need. After you win, it tells you what
-you built, what engineers call it, and how Lucene, OpenSearch and
-[Wagon](https://github.com/wagondb/wagondb) do the same thing.
+Each level has its own link, so you can send someone just the one they need. The game itself uses everyday
+words only. If you are curious, every level can also show what engineers call it, and how Lucene, OpenSearch and
+[Wagon](https://github.com/wagonse/wagon) do the same thing.
 
 ## Then open the hood
 
@@ -38,8 +38,10 @@ There is also a [Go edition](go/README.md): the same engine, ported chapter by c
 ### Add a level
 
 1. Put the puzzle's rules in `lib/game/puzzles.ts`, and prove it can be solved in `scripts/check-game.ts`.
-2. Describe it in `lib/game/levels.ts`: the hook, the goal, and what the player just built.
-3. Draw it in `components/game/levels/` and register it in `components/game/play.tsx`.
+2. Describe it in `lib/game/levels.ts` in everyday words: the hook, the goal, a search before and after, and what the player
+   just worked out.
+3. Draw it in `components/game/levels/` and register it in `components/game/play.tsx`. Give a moving piece a `data-glide`
+   name (`components/game/glide.ts`) and it glides to its new place by itself.
 
 ---
 

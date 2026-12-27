@@ -49,7 +49,7 @@ export const isCut = (char: string) => !/[\p{L}\p{N}]/u.test(char);
 
 export type FilterName = "lowercase" | "asciiFolding" | "stopwords" | "stemmer";
 export const FILTERS: { name: FilterName; label: string; hint: string }[] = [
-  { name: "lowercase", label: "Lowercase", hint: "RED becomes red" },
+  { name: "lowercase", label: "Make letters small", hint: "RED becomes red" },
   { name: "asciiFolding", label: "Drop accents", hint: "café becomes cafe" },
   { name: "stopwords", label: "Drop tiny words", hint: "the, of and a disappear" },
   { name: "stemmer", label: "Cut endings", hint: "trains becomes train" },
@@ -58,8 +58,8 @@ export const FILTERS: { name: FilterName; label: string; hint: string }[] = [
 export interface AnalyzerRound { query: string; doc: string; decoy: string }
 export const ANALYZER_ROUNDS: AnalyzerRound[] = [
   { query: "cafe car", doc: "The Café Car", decoy: "Sleeping Car" },
-  { query: "delayed trains", doc: "Train Delays", decoy: "Train Snacks" },
-  { query: "the history of tunnels", doc: "Tunnel History", decoy: "The Speed of Trains" },
+  { query: "train tickets", doc: "A Ticket for the Train", decoy: "Train Snacks" },
+  { query: "the colour of trains", doc: "Train Colour", decoy: "The Speed of Boats" },
 ];
 
 export function analyzerFrom(on: ReadonlySet<FilterName>): AnalyzerConfig {
@@ -206,9 +206,9 @@ export const JUDGE_AVG = 100;
 
 export const JUDGE_ROUNDS: JudgeRound[] = [
   {
-    title: "The word stuffer",
-    ask: "One page just repeats “train” forty times. Get the honest guide above it.",
-    lesson: "Repeats now count for less and less. That is k1, the saturation dial.",
+    title: "The cheat",
+    ask: "One page just shouts “train” forty times. Get the honest guide above it.",
+    lesson: "Saying a word again and again no longer helps much. The cheat is beaten.",
     start: { k1: 10, b: 0 },
     docs: [
       { id: "stuffer", name: "TRAIN TRAIN TRAIN", note: "says train 40 times, never tickets", length: 100, tf: [40, 0] },
@@ -219,8 +219,8 @@ export const JUDGE_ROUNDS: JudgeRound[] = [
   },
   {
     title: "The endless manual",
-    ask: "A 900-word manual says every word sooner or later. Put the short, focused page first.",
-    lesson: "Long pages collect words by accident. That is b, the length dial.",
+    ask: "A very long manual contains almost every word somewhere. Put the short, helpful page first.",
+    lesson: "Now a long page has to earn its place, and the short one wins.",
     start: { k1: 1.2, b: 0 },
     docs: [
       { id: "manual", name: "The complete railway manual", note: "900 words, train 12 times, tickets 9 times", length: 900, tf: [12, 9] },
@@ -231,8 +231,8 @@ export const JUDGE_ROUNDS: JudgeRound[] = [
   },
   {
     title: "Not too harsh",
-    ask: "Now the length dial is at full. Rescue the thorough guide without letting the stuffer win.",
-    lesson: "Both dials in the middle. Real engines ship with k1 = 1.2 and b = 0.75.",
+    ask: "Now we are too hard on long pages. Get the good guide back on top, but keep the cheat last.",
+    lesson: "Not too soft, not too harsh. Real search engines set their dials in much the same place.",
     start: { k1: 3, b: 1 },
     docs: [
       { id: "stub", name: "Tickets!", note: "12 words, each word once", length: 12, tf: [1, 1] },
@@ -405,13 +405,13 @@ export const COST = { refresh: 1, save: 3, log: 1 };
 export const STORM_ROUNDS: StormRound[] = [
   {
     title: "A storm you can see coming",
-    ask: "Visitors need parcels on the shelf. The storm wipes out everything that is not in the strongbox.",
+    ask: "You can see the whole day ahead. Before a visitor, fill the shelf. Before a storm, lock everything away.",
     budget: 9, forecast: true, log: false,
     hours: ["calm", "visitor", "storm", "calm", "visitor", "storm"],
   },
   {
-    title: "A storm you cannot",
-    ask: "No forecast this time. Saving every hour costs too much. Try the log book.",
+    title: "A storm you cannot see coming",
+    ask: "Now nobody knows when the storm comes, and the strongbox costs too much to use every hour. Try the log book.",
     budget: 8, forecast: false, log: true,
     hours: ["calm", "visitor", "calm", "storm", "visitor", "calm"],
   },
@@ -450,13 +450,13 @@ export interface SpareRound { title: string; ask: string; engines: { name: strin
 export const SPARE_ROUNDS: SpareRound[] = [
   {
     title: "Three engines",
-    ask: "Load two copies of each part of the index, so that any one engine can break down.",
+    ask: "Tap a part, then tap a free place on an engine. Any one engine may break, so where should the two copies go?",
     engines: ["Ada", "Bert", "Cleo"].map((name) => ({ name, town: "" })),
     slots: 2, shards: ["A", "B", "C"], copies: 2, byTown: false,
   },
   {
     title: "Two towns",
-    ask: "Now a whole town can lose power. Keep every part running anyway.",
+    ask: "Now a whole town can lose power, with both of its engines. Where should the copies go?",
     engines: [
       { name: "Ada", town: "Hillside" }, { name: "Bert", town: "Hillside" },
       { name: "Cleo", town: "Harbour" }, { name: "Dot", town: "Harbour" },

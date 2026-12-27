@@ -13,7 +13,6 @@ export function TopBar() {
       <Link href="/" className="logo">The Search Engines Book</Link>
       <nav>
         <Link href="/book">Chapters</Link>
-        <Link href="/playground">Playground</Link>
         <span className="count">{starTotal(progress)} of {LEVELS.length * 3} stars</span>
         <button type="button" className="g-pill" aria-pressed={!muted} onClick={() => setMuted(!muted)}>{muted ? "Sound off" : "Sound on"}</button>
         <ThemeToggle />

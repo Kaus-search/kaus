@@ -466,7 +466,7 @@ export function Ch02() {
             const stats = index.fieldStats(field);
             const max = index.fieldStats("body").vocabularySize;
             return (
-              <div key={field} className="flex items-center gap-3">
+              <div key={field} className="flex flex-wrap items-center gap-x-3">
                 <span className="w-[110px] shrink-0 font-mono text-[12px] text-muted">{field}</span>
                 <Bar value={stats.vocabularySize} max={max} width={220} />
                 <span className="font-mono text-[11.5px] tabular-nums text-ink">

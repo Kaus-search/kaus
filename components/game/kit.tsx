@@ -7,19 +7,19 @@ import { play } from "@/lib/game/sound";
 export interface GameProps { onWin: (stars: number, line: string) => void }
 
 export type Mood = "plain" | "good" | "bad";
-export interface Said { text: ReactNode; mood: Mood }
+export interface Said { text: ReactNode; mood: Mood; n: number }
 
-/** The conductor's line under each game: it reacts to every move. */
+/** The conductor's line under each game: it reacts to every move, and gives a hint for free. */
 export function useSay(first: ReactNode) {
-  const [said, setSaid] = useState<Said>({ text: first, mood: "plain" });
+  const [said, setSaid] = useState<Said>({ text: first, mood: "plain", n: 0 });
   const say = useCallback((text: ReactNode, mood: Mood = "plain") => {
-    setSaid({ text, mood });
+    setSaid((was) => ({ text, mood, n: was.n + 1 }));
     play(mood === "good" ? "good" : mood === "bad" ? "bad" : "tap");
   }, []);
   return [said, say] as const;
 }
 
-export function Conductor({ said, children }: { said: Said; children?: ReactNode }) {
+export function Conductor({ said, hint, children }: { said: Said; hint?: () => void; children?: ReactNode }) {
   return (
     <div className={`g-say ${said.mood}`}>
       <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -30,8 +30,8 @@ export function Conductor({ said, children }: { said: Said; children?: ReactNode
           ? <path d="M19 39q5-4 10 0" stroke="#14213d" strokeWidth="2.4" fill="none" strokeLinecap="round" />
           : <path d="M17 35q7 7 14 0" stroke="#14213d" strokeWidth="2.4" fill="none" strokeLinecap="round" />}
       </svg>
-      <p aria-live="polite">{said.text}</p>
-      {children && <div className="g-say-act">{children}</div>}
+      <p aria-live="polite"><span key={said.n}>{said.text}</span></p>
+      <div className="g-say-act">{hint && <button type="button" className="g-hint" onClick={hint}>Hint</button>}{children}</div>
     </div>
   );
 }

@@ -5,15 +5,18 @@ export type ActId = "find" | "rank" | "forgive" | "survive";
 export interface Act { id: ActId; name: string; line: string }
 
 export const ACTS: Act[] = [
-  { id: "find", name: "Find it", line: "Stop opening every box. Build something that already knows where things are." },
-  { id: "rank", name: "Rank it", line: "Forty pages match. Decide which one deserves to be first." },
-  { id: "forgive", name: "Forgive it", line: "People mistype, and they ask about places and numbers. Cope with both." },
-  { id: "survive", name: "Keep it running", line: "New documents, storms and broken machines. Lose nothing." },
+  { id: "find", name: "Find it", line: "Someone asks for a thing. Know where it is without looking everywhere." },
+  { id: "rank", name: "Rank it", line: "Many pages match. Put the best one on top." },
+  { id: "forgive", name: "Forgive it", line: "People misspell things and ask for places nearby. Help them anyway." },
+  { id: "survive", name: "Keep it running", line: "New pages arrive, the power fails, machines break. Lose nothing." },
 ];
 
 export type Cargo =
   | "engine" | "blade" | "drawers" | "switch" | "scales" | "star" | "clock"
   | "brush" | "tree" | "map" | "crates" | "safe" | "twins";
+
+/** The same search before and after the level, as a visitor would see it. */
+export interface Moment { q: string; before: string; after: string }
 
 export interface Level {
   number: number;
@@ -24,9 +27,10 @@ export interface Level {
   cargo: Cargo;
   /** One line that makes someone want to press play. */
   hook: string;
-  /** What the player is asked to do. */
+  /** What the player is asked to do, for someone who has never heard of any of this. */
   goal: string;
-  /** Shown after winning: what they just worked out for themselves. */
+  moment: Moment;
+  /** Shown after winning: what they just worked out, without a single technical word. */
   built: string[];
   /** The name an engineer would use for it. */
   term: string;
@@ -41,10 +45,11 @@ export const LEVELS: Level[] = [
   {
     number: 1, slug: "open-every-crate", act: "find", title: "Open every crate", wagon: "The engine", cargo: "engine",
     hook: "Find the lanterns. The only way is to look in every box.",
-    goal: "Count the crates that hold a lantern. Open as many as you need, then give your answer.",
+    goal: "A customer wants a lantern. Count the crates that have one inside.",
+    moment: { q: "lantern", before: "Still looking. Opening every page, one by one…", after: "3 results, found with one look." },
     built: [
-      "Without an index you can never stop early. The last crate might be the one that matters, so every search costs as much as the whole warehouse.",
-      "One card written in advance, “lantern: crates 2, 5 and 11”, turned twelve openings into one look. Writing those cards ahead of time is the whole idea of a search engine.",
+      "Looking in every box is slow, and you can never stop early, because the last box might have one too.",
+      "So you wrote a card: “lantern: crates 2, 5 and 11”. A search engine does the same with web pages. It reads them all once, ahead of time, and writes a card for every word.",
     ],
     term: "Full scan and index lookup",
     real: "Lucene writes these cards when a document arrives, so a search touches only the words you typed, not the documents you have.",
@@ -53,11 +58,12 @@ export const LEVELS: Level[] = [
   },
   {
     number: 2, slug: "cut-the-words", act: "find", title: "Cut the words", wagon: "The cutting car", cargo: "blade",
-    hook: "“Café” and “cafe” are different words to a computer. Fix that.",
-    goal: "Cut a sentence into words, then choose the machines that make a search and a document agree.",
+    hook: "To a computer, “Café” and “cafe” are two different words. Fix that.",
+    goal: "Cut a sentence into words. Then make the customer’s words match the words on the page.",
+    moment: { q: "cafe", before: "No results. The page says “Café”.", after: "The Café Car" },
     built: [
-      "A computer compares letters exactly, so RED, Red and red are three strangers. The cutting car turns text into plain, matching pieces called terms.",
-      "The trick is to run the same machines on the document and on the search. If only one side goes through, they never meet. And every extra machine blurs a little meaning, so good engines use as few as they need.",
+      "A computer compares letter by letter, so RED and red look like two different words to it. Your machines tidied both sides until they looked the same.",
+      "The trick is to tidy the search and the page in the same way, and to change as little as you can.",
     ],
     term: "The analyzer: tokenizer and filters",
     real: "Lucene calls this the analysis chain. The machine that cuts endings here is the Porter stemmer, written in 1979.",
@@ -66,11 +72,12 @@ export const LEVELS: Level[] = [
   },
   {
     number: 3, slug: "fill-the-drawers", act: "find", title: "Fill the drawers", wagon: "The drawer car", cargo: "drawers",
-    hook: "Sort ten words, then answer questions without opening a parcel.",
-    goal: "File each word in its drawer. Then answer three questions from the drawers alone.",
+    hook: "Sort ten words. Then answer questions without opening a parcel.",
+    goal: "Put each word in the drawer with the same name. Then answer three questions just by reading the drawers.",
+    moment: { q: "blue boat", before: "Which pages say both? Reading them all again…", after: "Parcels 2 and 4 say both." },
     built: [
-      "You turned the collection inside out. Parcels used to list their words. Now each word lists its parcels, which is why it is called an inverted index.",
-      "You also kept a count. Knowing that parcel 3 says “red” twice costs almost nothing to store, and it is what makes ranking possible later.",
+      "Before, you had to open a parcel to see its words. Now you open a word and see its parcels.",
+      "That flip is the heart of every search engine. One drawer for each word, and in the drawer, the list of pages that use it.",
     ],
     term: "The inverted index and its postings",
     real: "Each drawer is a postings list. Lucene also stores where in the text each word sits, which is how it can match an exact phrase.",
@@ -79,11 +86,12 @@ export const LEVELS: Level[] = [
   },
   {
     number: 4, slug: "two-rails", act: "find", title: "Two rails, one stop", wagon: "The switch car", cargo: "switch",
-    hook: "Two lists, two fingers. Find where they meet in the fewest moves.",
-    goal: "Collect every number that is on both rails. Only move a train when it is behind.",
+    hook: "Two lists of numbers. Find where they meet in the fewest moves.",
+    goal: "The numbers are parcels. Find the parcels that are on both lists.",
+    moment: { q: "train whistle", before: "Comparing every page with every other page…", after: "2 pages have both words." },
     built: [
-      "Because both lists are sorted, the train that is behind can move without missing anything. You never compared every number with every other number.",
-      "Then you learned to jump. The rare word leads and the common word leaps to catch up, so searching for “the whistle” costs about as much as “whistle”.",
+      "Both lists run from small to big. So whoever is behind can move ahead, and nothing gets missed.",
+      "When one word is rare, you can leap over most of the long list. That is why adding a word to your search does not make it slow.",
     ],
     term: "Leapfrog intersection with skipping",
     real: "Lucene calls the jump advance(), and stores skip data beside long lists so that a jump does not read what it passes.",
@@ -93,10 +101,11 @@ export const LEVELS: Level[] = [
   {
     number: 5, slug: "rare-words", act: "rank", title: "The word that matters", wagon: "The weighing car", cargo: "scales",
     hook: "You may use two words. Which two find the right parcel?",
-    goal: "Pick two words that leave only the marked parcel lit.",
+    goal: "Only one parcel has the red outline. Pick two of its words so that no other parcel stays lit.",
+    moment: { q: "the train whistle", before: "16 results. They all say “the”.", after: "The whistle comes first, because few pages say it." },
     built: [
-      "“The” is on every parcel, so it tells you nothing. “Whistle” is on three, so it does nearly all the work. A word is worth more the fewer places it appears.",
-      "That weight has a formula, and the scales on this wagon are using it. It is why you can type a whole question into a search box and the small words do no harm.",
+      "Every parcel says “the”, so it tells you nothing. Only three say “whistle”, so it tells you a lot.",
+      "Search engines give rare words more weight. That is why you can type a whole question and the little words do no harm.",
     ],
     term: "Inverse document frequency (IDF)",
     real: "Lucene computes ln(1 + (N − n + 0.5) / (n + 0.5)), where N is all documents and n is those with the word.",
@@ -104,12 +113,13 @@ export const LEVELS: Level[] = [
     chapters: ["ranking", "unknown-words"],
   },
   {
-    number: 6, slug: "tune-the-judge", act: "rank", title: "Beat the word stuffer", wagon: "The judge’s car", cargo: "star",
-    hook: "A page says “train” forty times to win. Turn two dials and stop it.",
-    goal: "Turn the dials until the pages stand in the right order.",
+    number: 6, slug: "tune-the-judge", act: "rank", title: "Beat the cheat", wagon: "The judge’s car", cargo: "star",
+    hook: "A page says “train” forty times to win. Stop it.",
+    goal: "Slide the two dials until the most helpful page is on top.",
+    moment: { q: "train tickets", before: "TRAIN TRAIN TRAIN", after: "How to buy train tickets" },
     built: [
-      "The first dial, k1, makes repeats fade: the second mention helps, the fortieth barely counts. The second dial, b, asks how long the page is, because long pages collect words by accident.",
-      "Those two dials and the rare-word weight from the last level are the entire formula that ranks most of the world’s search boxes.",
+      "One dial stops cheats: saying a word forty times is hardly better than saying it a few times. The other is fair to short pages: a very long page has almost every word in it by accident.",
+      "Those two dials and the rare words from the last level decide the order in most of the search boxes you use.",
     ],
     term: "BM25",
     real: "It dates from 1990s London research and is still the default in Lucene, Elasticsearch and OpenSearch, with k1 = 1.2 and b = 0.75.",
@@ -117,12 +127,13 @@ export const LEVELS: Level[] = [
     chapters: ["bm25", "scripted-scoring"],
   },
   {
-    number: 7, slug: "score-or-skip", act: "rank", title: "Score or skip", wagon: "The express car", cargo: "clock",
-    hook: "You only need the best three. How many crates can you refuse to open?",
-    goal: "Fill the shelf with the three best crates. Open one only if it could still win a place.",
+    number: 7, slug: "score-or-skip", act: "rank", title: "Open it or not?", wagon: "The express car", cargo: "clock",
+    hook: "You only need the best three. How many crates can you leave shut?",
+    goal: "Find the three most valuable crates. Open a crate only if it could still make the top three.",
+    moment: { q: "best picnic spot", before: "Checking every page before showing you three…", after: "Your top 3. Most pages were never opened." },
     built: [
-      "Each crate’s label was a promise: never more than this. Once the shelf is full, any crate that promises less than your third place can be waved past unopened.",
-      "The answer is exactly the same as if you had opened them all. That is the rule for every shortcut in a search engine: it may be faster, it may never be different.",
+      "Each label told you the most a crate could be worth. Once you had three good ones, you could wave past any crate that could not beat them.",
+      "You got exactly the same top three as if you had opened them all. That is the rule for every shortcut in search: faster is fine, different is not.",
     ],
     term: "Top-K search with WAND",
     real: "Lucene stores these promises for blocks of 128 documents at a time and skips whole blocks. The idea is called Block-Max WAND.",
@@ -132,10 +143,11 @@ export const LEVELS: Level[] = [
   {
     number: 8, slug: "fix-the-sign", act: "forgive", title: "Fix the sign", wagon: "The sign painter’s car", cargo: "brush",
     hook: "Three misspelled signs. Repair each with as little paint as possible.",
-    goal: "Change, add or remove letters until each sign is right. Fewer strokes is better.",
+    goal: "Change, add or remove letters until the sign is right. Use as few strokes as you can.",
+    moment: { q: "serch", before: "No results for “serch”.", after: "Showing results for “search”." },
     built: [
-      "You measured how wrong a word is by counting the strokes to repair it. That count is called edit distance, and it is how a computer knows that “serch” is near “search” and far from “supper”.",
-      "Allowing one or two strokes catches most typing mistakes. Allowing more lets in strangers, as you saw with “trane”.",
+      "You measured how wrong a word is by counting the strokes it takes to fix it. “Serch” is one stroke from “search”, so that is probably what the person meant.",
+      "Allowing one or two strokes catches most typing slips. Allow more, and wrong words sneak in.",
     ],
     term: "Levenshtein edit distance",
     real: "Lucene stops at two edits. It can also count swapping two neighbouring letters as a single edit, because that is such a common slip.",
@@ -145,10 +157,11 @@ export const LEVELS: Level[] = [
   {
     number: 9, slug: "close-dead-tracks", act: "forgive", title: "Close dead tracks", wagon: "The junction car", cargo: "tree",
     hook: "Ten words share one tree. Close whole branches with a single tap.",
-    goal: "Someone typed “trin”. Close every branch that cannot reach a word within one mistake.",
+    goal: "Someone typed “trin”. Close the branches that lead to words they cannot have meant.",
+    moment: { q: "trin", before: "Comparing with every word there is…", after: "Did you mean train, trip, grin or tin?" },
     built: [
-      "Words that start alike share the same track, so one closed gate rules out everything behind it. You never had to measure most of those words at all.",
-      "With a million words in the dictionary, this is the difference between checking a million and walking a few hundred letters.",
+      "Words that start the same share the same track. Close one gate, and every word behind it is ruled out at once.",
+      "That is how a search engine can guess what you meant from a million words while you are still typing.",
     ],
     term: "A trie walked by a Levenshtein automaton",
     real: "Lucene squeezes the tree further by sharing endings as well as beginnings. The result is called an FST.",
@@ -157,11 +170,12 @@ export const LEVELS: Level[] = [
   },
   {
     number: 10, slug: "search-the-map", act: "forgive", title: "Search the map", wagon: "The map car", cargo: "map",
-    hook: "Thirty-two stations, one rectangle. Decide by the box, not by the dot.",
-    goal: "For each box, choose: take everything, skip everything, or open it and look closer.",
+    hook: "Thirty-two stations, one white frame. Check as few as you can.",
+    goal: "Which stations are inside the white frame? Decide for a whole box at a time.",
+    moment: { q: "stations near me", before: "Measuring the way to every station on Earth…", after: "Stations in this part of the map." },
     built: [
-      "Words live in drawers, but places and prices have neighbours. So you group nearby points in boxes and ask about the box first.",
-      "A box fully inside is taken whole. A box fully outside is skipped whole. Only boxes on the border need opening, and there are never many of those.",
+      "You did not check every station. You asked about a whole box first: all inside, all outside, or partly.",
+      "Only the boxes on the edge needed a closer look. The same trick finds shoes between 20 and 40 dollars, or photos from last week.",
     ],
     term: "The BKD tree",
     real: "Lucene uses this for numbers, dates and locations, with up to 512 points in each of the smallest boxes.",
@@ -169,12 +183,13 @@ export const LEVELS: Level[] = [
     chapters: ["points-range-indexing", "kd-trees", "bkd-trees"],
   },
   {
-    number: 11, slug: "merge-yard", act: "survive", title: "The merge yard", wagon: "The coupling car", cargo: "crates",
-    hook: "Only four fit in the yard and another is always coming.",
-    goal: "Take in twelve deliveries. Never leave more than four stacks standing, and rewrite as little as you can.",
+    number: 11, slug: "merge-yard", act: "survive", title: "The crowded yard", wagon: "The coupling car", cargo: "crates",
+    hook: "Only four stacks fit in the yard, and another is always coming.",
+    goal: "Twelve deliveries are coming, one crate each. Keep at most four stacks, and move as few crates as you can.",
+    moment: { q: "news from today", before: "Searching through hundreds of tiny piles…", after: "Four tidy stacks, searched in a moment." },
     built: [
-      "A search engine never edits its files. New documents go in a new small file, called a segment, and segments are merged later. Too many and every search slows down. Merge too eagerly and you rewrite the same documents again and again.",
-      "The cheap way is to merge things of similar size and leave the big stacks alone.",
+      "New pages arrive all day. It is quickest to put each batch in its own small stack. But too many stacks make every search slow, so you join them up now and then.",
+      "You found the cheap way: join small stacks with small stacks, and leave the big ones alone.",
     ],
     term: "Immutable segments and tiered merging",
     real: "Lucene’s TieredMergePolicy does this. Deleted documents are only crossed out, and really disappear at the next merge.",
@@ -183,11 +198,12 @@ export const LEVELS: Level[] = [
   },
   {
     number: 12, slug: "beat-the-storm", act: "survive", title: "Beat the storm", wagon: "The strongbox car", cargo: "safe",
-    hook: "Lightning wipes the shelves. Is your parcel findable, or is it safe?",
-    goal: "Spend your coal so that visitors find every parcel and the storm destroys none.",
+    hook: "Lightning clears the shelves. Will your parcels survive?",
+    goal: "Visitors can only find what is on the shelf. Storms destroy everything that is not in the strongbox. Spend your coal wisely.",
+    moment: { q: "my new parcel", before: "No results. It has only just arrived.", after: "Found it. And no storm can take it." },
     built: [
-      "Findable and safe are different promises. Putting parcels on the shelf lets people find them. Only the strongbox survives a power cut, and it is expensive to open.",
-      "The log book is the clever middle way: scribble each parcel down as it arrives, and after a crash read the book back. It is cheap enough to do every time.",
+      "Being easy to find and being safe are two different things. The shelf is quick but fragile. The strongbox is safe but costly.",
+      "The log book was the clever way out: jot down each parcel as it arrives, and after a storm, read your notes. Computers do exactly this in case the power goes.",
     ],
     term: "Refresh, flush and the write-ahead log",
     real: "OpenSearch refreshes about once a second by default, and calls its log book the translog.",
@@ -197,10 +213,11 @@ export const LEVELS: Level[] = [
   {
     number: 13, slug: "spare-engines", act: "survive", title: "Lose an engine, lose nothing", wagon: "The twin car", cargo: "twins",
     hook: "One of these engines is about to break. Load them so nobody notices.",
-    goal: "Place the copies, then break every engine in turn and see what survives.",
+    goal: "Load two copies of every part onto the engines. Then we break the engines, one at a time.",
+    moment: { q: "anything at all", before: "Sorry, the machine is broken.", after: "Here you go. The spare machine answered." },
     built: [
-      "One machine cannot hold everything, so the index is split into shards. One copy is never enough, so each shard gets a replica. A replica beside its original is no protection at all.",
-      "The spare copies are not idle either. They answer searches too, so the thing that keeps you safe also makes you faster.",
+      "One machine is too small for everything, so the work is split into parts. And one copy is never enough, so each part gets a spare on another machine.",
+      "The spares are not lazy, either. They answer searches too, so being safe also makes you faster.",
     ],
     term: "Shards, replicas and allocation awareness",
     real: "OpenSearch never puts two copies of a shard on one machine, and can be told about racks and zones, the towns in this level.",
@@ -213,5 +230,5 @@ export const levelBySlug = (slug: string) => LEVELS.find((l) => l.slug === slug)
 export const levelForChapter = (slug: string) => LEVELS.find((l) => l.chapters.includes(slug));
 export const levelsIn = (act: ActId) => LEVELS.filter((l) => l.act === act);
 
-export const WAGON_URL = "https://github.com/wagondb/wagondb";
-export const BOOK_REPO_URL = "https://github.com/wagondb/search-engines-book";
+export const WAGON_URL = "https://github.com/wagonse/wagon";
+export const BOOK_REPO_URL = "https://github.com/wagonse/search-engines-book";

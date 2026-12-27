@@ -12,6 +12,7 @@ import { CutTheWords, Crates, Drawers, Rails } from "./levels/find";
 import { DeadTracks, MapBoxes, SignPainter } from "./levels/forgive";
 import { Express, Judge, RareWords } from "./levels/rank";
 import { MergeYard, SpareEngines, Storm } from "./levels/survive";
+import { SearchMoment } from "./moment";
 import { MyTrain } from "./train";
 
 const GAMES: Record<string, ComponentType<GameProps>> = {
@@ -61,15 +62,14 @@ export function PlayLevel({ level }: { level: Level }) {
           <h1>{level.title}</h1>
           <p className="goal">{level.goal}</p>
         </div>
-        <WagonIcon cargo={level.cargo} className="big" />
+        <SearchMoment moment={level.moment} />
       </div>
-      <div className="g-strip"><MyTrain current={level.slug} /></div>
 
       <section className="g-stage band" aria-label="The puzzle"><Game key={run} onWin={win} /></section>
 
       {result && (
         <section className={`g-won band on-${level.act}`} ref={after} tabIndex={-1} aria-label="Level complete">
-          <div className="roll"><WagonIcon cargo={level.cargo} /></div>
+          <div className="shown"><div className="roll"><WagonIcon cargo={level.cargo} /></div><SearchMoment moment={level.moment} solved /></div>
           <div>
             <StarRow stars={result.stars} />
             <h2>{level.cargo === "engine" ? "The engine is yours" : `${level.wagon} is coupled on`}</h2>
@@ -85,20 +85,22 @@ export function PlayLevel({ level }: { level: Level }) {
 
       {result || peek || progress[level.slug] ? (
         <section className="g-lesson band">
-          <h2>What you just built</h2>
-          <div className="cols">
-            <div>{level.built.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}</div>
+          <h2>What you just worked out</h2>
+          <div className="plain">{level.built.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}</div>
+          <MyTrain current={level.slug} />
+          <details>
+            <summary>Curious? See what engineers call it</summary>
             <dl>
-              <dt>Engineers call it</dt><dd className="term">{level.term}</dd>
-              <dt>In a real engine</dt><dd>{level.real}</dd>
+              <dt>The proper name</dt><dd className="term">{level.term}</dd>
+              <dt>In a real search engine</dt><dd>{level.real}</dd>
+              <dt>In Wagon</dt><dd>{level.wagonNote} <a href={WAGON_URL}>See Wagon</a></dd>
               <dt>Read more</dt>
               <dd className="chs">{level.chapters.map((slug) => { const c = chapterBySlug(slug)!; return <Link key={slug} href={`/ch/${slug}`}>{c.number}. {c.title}</Link>; })}</dd>
-              <dt>In Wagon</dt><dd>{level.wagonNote} <a href={WAGON_URL}>See Wagon</a></dd>
             </dl>
-          </div>
+          </details>
         </section>
       ) : (
-        <p className="g-peek band"><button type="button" onClick={() => setPeek(true)}>Rather read than play? Show the explanation</button></p>
+        <p className="g-peek band"><button type="button" onClick={() => setPeek(true)}>Show me the answer in words</button></p>
       )}
     </main>
   );
