@@ -1,0 +1,22 @@
+.r { position: fixed; inset: 0; background: #1d2440; display: flex; justify-content: center; font-family: var(--font-sans); color: #1d2440; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.r-stage { width: min(100%, 520px); height: 100%; touch-action: none; display: block; }
+.r button { cursor: pointer; }
+.r-sheet { position: absolute; left: 50%; bottom: 0; width: min(100%, 520px); max-height: 100%; overflow-y: auto; translate: -50% 0; padding: 24px 18px max(22px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fff6e6; text-align: center; animation: r-up .5s cubic-bezier(.2, 1.15, .35, 1) both; }
+.r-sheet.over { min-height: 74%; }
+.r-sheet h2 { font: 400 33px/1.1 var(--font-display-stack), system-ui, sans-serif; }
+.r-sheet > p { font-size: 17px; margin-top: 6px; color: #56607f; }
+.r-cards { display: grid; gap: 12px; margin-top: 18px; }
+.r-cards button { display: flex; align-items: center; gap: 16px; text-align: left; padding: 14px 16px; min-height: 92px; border-radius: 18px; background: #fff; border: 3px solid #1d2440; box-shadow: 0 5px 0 #1d2440; font-size: 16px; line-height: 1.35; animation: r-in .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+.r-cards button:active { transform: translateY(5px); box-shadow: none; }
+.r-cards svg { width: 54px; flex: none; }
+.r-cards b { display: block; font: 400 21px/1.2 var(--font-display-stack), system-ui, sans-serif; }
+.r .r-score { font: 400 82px/1 var(--font-display-stack), system-ui, sans-serif; color: #f2503f; margin-top: 10px; animation: r-in .6s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
+.r-go { width: 100%; margin-top: 18px; padding: 18px; border-radius: 18px; border: 3px solid #1d2440; box-shadow: 0 6px 0 #1d2440; background: #ffd23f; font: 400 25px/1 var(--font-display-stack), system-ui, sans-serif; }
+.r-go:active { transform: translateY(6px); box-shadow: none; }
+.r-built { text-align: left; margin-top: 28px; }
+.r-built h3 { font: 400 22px/1.2 var(--font-display-stack), system-ui, sans-serif; }
+.r-built li { display: flex; gap: 14px; padding: 12px 0; font-size: 16px; line-height: 1.4; } .r-built svg { width: 40px; flex: none; align-self: start; }
+.r-share { padding: 14px; margin-top: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+@keyframes r-up { from { transform: translateY(100%); } }
+@keyframes r-in { from { transform: scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r * { animation: none !important; } }
