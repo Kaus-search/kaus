@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"strings"
 
-	"kaus-go/internal/exec"
-	"kaus-go/internal/index"
-	"kaus-go/internal/points"
-	"kaus-go/internal/search"
+	"searchbook/internal/exec"
+	"searchbook/internal/index"
+	"searchbook/internal/points"
+	"searchbook/internal/search"
 )
 
 // Query is the AST every clause decodes into.

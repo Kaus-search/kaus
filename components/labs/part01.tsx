@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import {
   ANALYZER_PRESETS, analyze, DEFAULT_ANALYZER, KEYWORD_ANALYZER,
   type AnalyzerConfig, type CharFilterName, type StemmerName, type TokenizerName,
-} from "@/lib/kaus/analyzer";
-import { MAPPING } from "@/lib/kaus/corpus";
-import { CORPUS } from "@/lib/kaus/corpus";
+} from "@/lib/engine/analyzer";
+import { MAPPING } from "@/lib/engine/corpus";
+import { CORPUS } from "@/lib/engine/corpus";
 import { demoContext, demoIndex } from "@/lib/demo";
-import { parseQueryString } from "@/lib/kaus/parser";
-import { search } from "@/lib/kaus/query";
+import { parseQueryString } from "@/lib/engine/parser";
+import { search } from "@/lib/engine/query";
 import { CHAPTERS, QUESTION_TO_STRUCTURE } from "@/lib/chapters";
 import {
   Badge, Bar, Button, Callout, EmptyState, Grid, KeyValue, Mono, Panel, Segmented,

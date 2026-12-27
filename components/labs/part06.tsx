@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Trie, minimize, dawgTerms, type TrieNode } from "@/lib/kaus/trie";
-import { buildFst, buildOrdinalFst, intersectFstWithAutomaton } from "@/lib/kaus/fst";
-import { buildBlockTree } from "@/lib/kaus/blocktree";
-import { buildLevenshteinAutomaton } from "@/lib/kaus/levenshtein-automaton";
-import { bruteForceFuzzy } from "@/lib/kaus/edit-distance";
+import { Trie, minimize, dawgTerms, type TrieNode } from "@/lib/engine/trie";
+import { buildFst, buildOrdinalFst, intersectFstWithAutomaton } from "@/lib/engine/fst";
+import { buildBlockTree } from "@/lib/engine/blocktree";
+import { buildLevenshteinAutomaton } from "@/lib/engine/levenshtein-automaton";
+import { bruteForceFuzzy } from "@/lib/engine/edit-distance";
 import { demoDictionary, TOY_TERMS, TOY_SUFFIX_TERMS } from "@/lib/demo";
 import {
   Badge,

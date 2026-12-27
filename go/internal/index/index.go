@@ -7,8 +7,8 @@ import (
 	"sort"
 	"sync"
 
-	"kaus-go/internal/analyzer"
-	"kaus-go/internal/model"
+	"searchbook/internal/analyzer"
+	"searchbook/internal/model"
 )
 
 // Posting is one document's occurrence record for one term in one field.

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { analyze, DEFAULT_ANALYZER, KEYWORD_ANALYZER } from "@/lib/kaus/analyzer";
-import { CORPUS, MAPPING } from "@/lib/kaus/corpus";
+import { analyze, DEFAULT_ANALYZER, KEYWORD_ANALYZER } from "@/lib/engine/analyzer";
+import { CORPUS, MAPPING } from "@/lib/engine/corpus";
 import { demoIndex } from "@/lib/demo";
 import {
   Badge,

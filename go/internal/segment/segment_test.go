@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"kaus-go/internal/model"
+	"searchbook/internal/model"
 )
 
 func writeFile(path string, data []byte) error {

@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { analyzeToTerms, DEFAULT_ANALYZER } from "@/lib/kaus/analyzer";
-import { CORPUS } from "@/lib/kaus/corpus";
-import { naiveScan } from "@/lib/kaus/inverted-index";
-import { intersectWithSkipping, intersectWithTrace } from "@/lib/kaus/planner";
+import { analyzeToTerms, DEFAULT_ANALYZER } from "@/lib/engine/analyzer";
+import { CORPUS } from "@/lib/engine/corpus";
+import { naiveScan } from "@/lib/engine/inverted-index";
+import { intersectWithSkipping, intersectWithTrace } from "@/lib/engine/planner";
 import { demoIndex, demoContext } from "@/lib/demo";
-import { collectAll, search, type PlanNode } from "@/lib/kaus/query";
-import { parseQueryString } from "@/lib/kaus/parser";
-import { analyzeGaps } from "@/lib/kaus/codec";
+import { collectAll, search, type PlanNode } from "@/lib/engine/query";
+import { parseQueryString } from "@/lib/engine/parser";
+import { analyzeGaps } from "@/lib/engine/codec";
 import {
   Badge,
   Button,

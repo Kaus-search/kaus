@@ -3,7 +3,7 @@ package index
 import (
 	"testing"
 
-	"kaus-go/internal/model"
+	"searchbook/internal/model"
 )
 
 func doc(id, title, body string, tags ...string) model.Document {

@@ -5,8 +5,8 @@ package search
 import (
 	"math"
 
-	"kaus-go/internal/exec"
-	"kaus-go/internal/index"
+	"searchbook/internal/exec"
+	"searchbook/internal/index"
 )
 
 // BM25 holds the two dials from the book: k1 controls how quickly term

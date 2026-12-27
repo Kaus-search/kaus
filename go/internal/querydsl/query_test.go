@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"kaus-go/internal/index"
-	"kaus-go/internal/model"
-	"kaus-go/internal/points"
+	"searchbook/internal/index"
+	"searchbook/internal/model"
+	"searchbook/internal/points"
 )
 
 func buildIX(t *testing.T) *index.Index {

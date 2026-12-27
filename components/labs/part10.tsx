@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import {
   Cluster, compareShardedToGlobal, hashKey, routeToShard, ROUTING_STRATEGIES,
-} from "@/lib/kaus/cluster";
-import { buildEngine } from "@/lib/kaus/segments";
-import { rescore } from "@/lib/kaus/planner";
-import { CORPUS } from "@/lib/kaus/corpus";
-import type { Query } from "@/lib/kaus/query";
+} from "@/lib/engine/cluster";
+import { buildEngine } from "@/lib/engine/segments";
+import { rescore } from "@/lib/engine/planner";
+import { CORPUS } from "@/lib/engine/corpus";
+import type { Query } from "@/lib/engine/query";
 import {
   Badge,
   Bar,

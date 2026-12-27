@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"kaus-go/internal/model"
+	"searchbook/internal/model"
 )
 
 func mkDocs(t *testing.T) []model.Document {

@@ -111,7 +111,7 @@ function newIndex(): InvertedIndex {
   return new InvertedIndex((field) => analyzerFor(field));
 }
 
-export class KausEngine {
+export class SegmentEngine {
   private tick = 0;
   private nextSegmentNumber = 0;
   private commitGeneration = 0;
@@ -716,8 +716,8 @@ export function verifyFile(file: VirtualFile): {
 export function buildEngine(
   sources: SourceDoc[],
   options: { docsPerSegment?: number; commit?: boolean; policy?: MergePolicy } = {},
-): KausEngine {
-  const engine = new KausEngine(options.policy ?? DEFAULT_MERGE_POLICY);
+): SegmentEngine {
+  const engine = new SegmentEngine(options.policy ?? DEFAULT_MERGE_POLICY);
   const perSegment = options.docsPerSegment ?? sources.length;
   sources.forEach((source, i) => {
     engine.index(source);

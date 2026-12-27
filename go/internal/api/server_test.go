@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"kaus-go/internal/engine"
+	"searchbook/internal/engine"
 )
 
 func newTestServer(t *testing.T) (*httptest.Server, *engine.Engine) {

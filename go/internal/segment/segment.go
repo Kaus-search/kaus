@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	"kaus-go/internal/model"
+	"searchbook/internal/model"
 )
 
 // Format constants: magic bytes, a version, a body, a checksum, a footer.

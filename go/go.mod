@@ -1,3 +1,3 @@
-module kaus-go
+module searchbook
 
 go 1.26

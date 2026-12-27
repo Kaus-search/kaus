@@ -5,7 +5,7 @@ package exec
 import (
 	"sort"
 
-	"kaus-go/internal/index"
+	"searchbook/internal/index"
 )
 
 // Iterator walks one postings list (or a combination of them) in docID order.

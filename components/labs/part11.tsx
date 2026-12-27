@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { KausEngine, verifyFile } from "@/lib/kaus/segments";
-import { corrupt } from "@/lib/kaus/codec";
-import { Cluster } from "@/lib/kaus/cluster";
-import { CORPUS } from "@/lib/kaus/corpus";
-import type { Query } from "@/lib/kaus/query";
+import { SegmentEngine, verifyFile } from "@/lib/engine/segments";
+import { corrupt } from "@/lib/engine/codec";
+import { Cluster } from "@/lib/engine/cluster";
+import { CORPUS } from "@/lib/engine/corpus";
+import type { Query } from "@/lib/engine/query";
 import {
   Badge,
   Bar,
@@ -58,7 +58,7 @@ const GUARANTEES = [
 
 export function Ch35() {
   const [, force] = useState(0);
-  const [engine] = useState(() => new KausEngine());
+  const [engine] = useState(() => new SegmentEngine());
   const [cursor, setCursor] = useState(0);
   const rerender = useCallback(() => force((n) => n + 1), []);
 
@@ -166,7 +166,7 @@ export function Ch35() {
 
 export function Ch36() {
   const [, force] = useState(0);
-  const [engine, setEngine] = useState(() => new KausEngine());
+  const [engine, setEngine] = useState(() => new SegmentEngine());
   const [crashReport, setCrashReport] = useState<{ lostFromBuffer: number; recoverableFromTranslog: number; lostSegments: string[] } | null>(null);
   const [recoveryReport, setRecoveryReport] = useState<{ replayed: number; verified: string[]; corrupted: string[] } | null>(null);
   const [corruptedFile, setCorruptedFile] = useState<string | null>(null);
@@ -174,7 +174,7 @@ export function Ch36() {
   const rerender = useCallback(() => force((n) => n + 1), []);
 
   const setup = (stage: "buffered" | "refreshed" | "committed") => {
-    const e = new KausEngine();
+    const e = new SegmentEngine();
     e.indexAll(CORPUS.slice(0, 6));
     e.refresh();
     e.commit();
