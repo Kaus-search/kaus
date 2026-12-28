@@ -164,7 +164,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </button>
 
           <Link href="/" className="flex items-baseline gap-2">
-            <span className="text-[17px] leading-tight text-ink" style={{ fontFamily: "var(--g-display)" }}>The Search Engines Book</span>
+            <span className="text-[17px] leading-tight text-ink" style={{ fontFamily: "var(--font-one), system-ui, sans-serif", fontWeight: 800 }}>The Search Engines Book</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-2">

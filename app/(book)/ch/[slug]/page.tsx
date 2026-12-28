@@ -4,7 +4,6 @@ import { CHAPTERS, chapterBySlug, neighbours, PARTS } from "@/lib/chapters";
 import { LabLoader } from "@/components/labs/loader";
 import { PartMindMapPanelLoader } from "@/components/labs/part-mind-map-loader";
 import type { ConceptStep } from "@/components/part-mind-map";
-import { levelForChapter } from "@/lib/game/levels";
 
 export function generateStaticParams() {
   return CHAPTERS.map((chapter) => ({ slug: chapter.slug }));
@@ -101,23 +100,18 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const { previous, next } = neighbours(slug);
   const steps = conceptSteps(chapter.partNumber);
 
-  const level = levelForChapter(slug)!;
-
   return (
     <article className="mx-auto max-w-[1180px] px-4 py-6 lg:px-8 lg:py-8">
-      <header className={`on-${level.act} act-${level.act} mb-6 rounded-2xl p-5 lg:p-8`}>
+      <header className="book-head mb-6 rounded-2xl p-5 lg:p-8">
         <p className="text-[15px] font-medium">Part {chapter.partNumber}, {part.title}</p>
         <h1 className="book-h1 mt-2">{chapter.number}. {chapter.title}</h1>
         <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed">{chapter.summary}</p>
-        <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <dl className="max-w-[70ch] text-[15px] leading-relaxed">
+        <dl className="mt-5 max-w-[70ch] text-[15px] leading-relaxed">
             <dt className="font-bold">{chapter.question}</dt>
             <dd>{chapter.structure}</dd>
             <dt className="mt-2 font-bold">In this lab</dt>
             <dd>{chapter.lab}</dd>
           </dl>
-          <Link href={`/play/${level.slug}`} className="g-btn go">Play it first: {level.title}</Link>
-        </div>
       </header>
 
       {/* Concept overview — collapsed by default; opens into flow strip + mind map */}

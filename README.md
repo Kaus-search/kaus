@@ -1,24 +1,24 @@
 # The Search Engines Book
 
-**How does a search box find the right page? Play thirteen small puzzles and find out. You don't need to know anything about computers.**
+**One page is hidden among a thousand. Tap its words and the others fall away. Can you get down to one?**
 
-![Playing four levels: opening crates, closing dead tracks, joining stacks of crates and beating a cheat](docs/images/preview.gif)
+![Tapping words in Down to One: a thousand dots fall until one glowing page is left](docs/images/preview.gif)
 
-About three minutes a puzzle. Every one you solve adds a wagon to your train, and the finished train can
-really search. Hints are free. No sign-up, nothing to install.
+Down to One is a small game about how a search box finds the right page. You don't need to know anything
+about computers. There are ten short levels, a new puzzle every day that is the same for everyone, and a
+score to send to friends. No sign-up, nothing to install.
 
 ### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
-| | You will | and discover |
+| Levels | You | and find out |
 |---|---|---|
-| **Find it** | open crates, cut words, fill drawers, race two trains | the index, analyzers, postings, skipping |
-| **Rank it** | hunt for the word that matters, beat a cheat, refuse to open crates | IDF, BM25, WAND |
-| **Forgive it** | repaint signs, close dead tracks, search a map by the box | edit distance, tries and automata, BKD trees |
-| **Keep it running** | merge a crowded yard, outlast a storm, break your own engines | segments, the write-ahead log, replicas |
+| 1 to 5 | tap words until only your page is left | what an index is, and why rare words do the work |
+| 6 | throw out pages by a word you don't want | how a search leaves things out |
+| 7 to 9 | lift your page past the famous ones | how search decides what comes first |
+| 10 | do it with three thousand pages | why more pages is hardly more work |
 
-Each level has its own link, so you can send someone just the one they need. The game itself uses everyday
-words only. If you are curious, every level can also show what engineers call it, and how Lucene, OpenSearch and
-[Wagon](https://github.com/wagonse/wagon) do the same thing.
+Every number is real: the pages are there, and the game counts them when you tap. It is made by the people
+building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
 
 ## Then open the hood
 
@@ -30,18 +30,17 @@ Levenshtein automata, FSTs, BKD trees, a byte-level segment format, and a cluste
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # typecheck, the puzzles, and the full differential test suite
+npm test         # typecheck, the game, and the full differential test suite
 ```
 
 There is also a [Go edition](go/README.md): the same engine, ported chapter by chapter to a small HTTP server.
 
-### Add a level
+### Change the game
 
-1. Put the puzzle's rules in `lib/game/puzzles.ts`, and prove it can be solved in `scripts/check-game.ts`.
-2. Describe it in `lib/game/levels.ts` in everyday words: the hook, the goal, a search before and after, and what the player
-   just worked out.
-3. Draw it in `components/game/levels/` and register it in `components/game/play.tsx`. Give a moving piece a `data-glide`
-   name (`components/game/glide.ts`) and it glides to its new place by itself.
+The rules are in `lib/one/rules.ts` and know nothing about the screen. The tiny pages come from the word lists
+in `lib/one/pages.ts`, and the levels are ten entries in `lib/one/levels.ts`. After a change, `npm run test:game`
+checks that every level and a year of daily puzzles can be won, and in how few taps. New words or a new order
+change every daily puzzle, so do that rarely.
 
 ---
 
@@ -103,9 +102,7 @@ Node test scripts and in your browser.
 
 | Route | What it is |
 |---|---|
-| `/` | The game: the map of thirteen levels |
-| `/play/[level]` | One level each, with its own link and share picture |
-| `/play/full-steam` | The finale: a real search, shown wagon by wagon |
+| `/` | The game: levels, the daily puzzle and puzzles without end |
 | `/book` | The table of contents, the pipeline and the 15-stage build order |
 | `/ch/[slug]` | All 43 chapters, each with its own interactive lab |
 | `/playground` | Query → AST → execution plan → BM25 explanation, with every counter exposed |
@@ -133,8 +130,8 @@ npm run test:dictionaries  # sorted array vs trie vs DAWG vs FST: same language,
 npm run test:engine        # 180 checks — golden corpus, appendix A, boolean algebra,
                            #   codec round-trips, KD/BKD vs full scan, WAND vs exhaustive,
                            #   segment-layout independence, crash recovery, sharding
-npm run test:game          # proves every puzzle is solvable, never starts solved, and
-                           #   that the "best" score shown is the best possible one
+npm run test:game          # proves every level and a year of daily puzzles can be won, and
+                           #   that the "fewest taps" shown is really the fewest
 npm run test:labs          # renders all 43 labs, catching runtime errors that a client-only
                            #   component would otherwise hide behind a 200 response
 ```
@@ -158,14 +155,13 @@ A further 237 checks run in the browser at `/tests`.
 
 ```
 app/
-  page.tsx              the game's map
-  play/                 the thirteen levels and the finale
+  page.tsx              the game
   (book)/               chapters, playground, corpus and tests
 components/
-  game/                 the train, the level frame and one file of puzzles per act
+  one/                  the game: the dots, the round, the menu and the sounds
   labs/part01…part13    one lab per chapter, grouped by part, lazily loaded
 lib/
-  game/                 puzzle rules, level texts, progress, sound. No React in the rules
+  one/                  the game's rules, pages, levels and saved scores. No React in the rules
   engine/               the search engine. No React, no DOM, independently testable
   chapters.ts           the table of contents as data
 docs/                   the reference manuscript this is built from
@@ -177,10 +173,9 @@ scripts/                the Node test suites
 
 ## Notes
 
-- **Progress stays with the player.** Stars live in the browser's local storage. There is no account, no
+- **Progress stays with the player.** Scores live in the browser's local storage. There is no account, no
   analytics and no server.
-- **Everything is drawn in code.** The train is SVG, and the sounds are made with Web Audio when you play.
-  The only binary assets are the preview above and the font for share pictures (Paytone One, OFL).
+- **Everything is drawn in code.** The dots are a canvas, and the sounds are made with Web Audio when you play.
 - **The corpus is deliberately constructed.** 28 documents with repeated terms (TF saturation), wildly varying
   field lengths (length normalisation), a misspelled title — `doc-7` — that only fuzzy search can reach,
   shared prefixes (trie and FST), prices (point index) and coordinates (BKD).

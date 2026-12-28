@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens for the chapters. The game's own colours are in game.css; these
-   are the quieter version of the same toy-train set, for pages full of numbers.
+   Design tokens for the chapters. The game has its own in one.css.
    State is never signalled by colour alone: labs also print pass/fail, yes/no.
    --------------------------------------------------------------------------- */
 
@@ -226,7 +225,7 @@ body {
   background: transparent;
 }
 
-.book-h1, .book-h2 { font-family: var(--g-display); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+.book-h1, .book-h2 { font-family: var(--font-one), system-ui, sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
 .book-h1 { font-size: clamp(30px, 4vw, 46px); }
 .book-h2 { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 6px; }
 
@@ -439,3 +438,11 @@ input[type="range"]::-moz-range-thumb {
   .cine-rise { opacity: 1; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* Shared with the game: its night blue behind a chapter's title, and its orange button. */
+.book-head { background: #11182a; color: #fbf6ec; }
+.g-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border-radius: 16px; font-weight: 700; font-size: 16px; line-height: 1.2; background: var(--bg-sunken); color: var(--text); }
+.g-btn.go { background: #ff6b2c; color: #11182a; }
+.g-btn:active { transform: scale(.98); }
+.g-pill { border: 2px solid var(--border); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; min-height: 36px; }
+.g-pill:hover { border-color: currentColor; }
