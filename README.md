@@ -1,24 +1,26 @@
 # The Search Engines Book
 
-**One page is hidden among a thousand. Tap its words and the others fall away. Can you get down to one?**
+**Get everyone out except the owl. You can't say "owl".**
 
-![Tapping words in Down to One: a thousand dots fall until one glowing page is left](docs/images/preview.gif)
+![Playing Down to One: a crowd of 375 pictures falls away word by word until only the owl is left](docs/images/preview.gif)
 
-Down to One is a small game about how a search box finds the right page. You don't need to know anything
-about computers. There are ten short levels, a new puzzle every day that is the same for everyone, and a
-score to send to friends. No sign-up, nothing to install.
+Down to One is a small game about how search works. A crowd of 375 everyday things stands on the screen, and one of
+them is yours. Type a word that fits it, and everyone it doesn't fit has to go. Look who is left, think of
+another word, and get down to one. You don't need to know anything about computers.
+
+There are twelve short levels, a new one every day that is the same for everyone, a score to send to friends,
+and a collection of 375 to fill. No sign-up, nothing to install.
 
 ### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
 | Levels | You | and find out |
 |---|---|---|
-| 1 to 5 | tap words until only your page is left | what an index is, and why rare words do the work |
-| 6 | throw out pages by a word you don't want | how a search leaves things out |
-| 7 to 9 | lift your page past the famous ones | how search decides what comes first |
-| 10 | do it with three thousand pages | why more pages is hardly more work |
+| 1 to 5 | find words that fit yours and hardly anyone else | what an index is, and why rare words do the work |
+| 6 and 7 | throw out words that don't fit, and do without the easy ones | how a search leaves things out |
+| 8, 9 and 11 | get yours to the front of a line ordered by likes | how search decides what comes first |
+| 10 and 12 | do it all with the best words taken | that you now know how search works |
 
-Every number is real: the pages are there, and the game counts them when you tap. It is made by the people
-building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
+It is made by the people building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
 
 ## Then open the hood
 
@@ -37,10 +39,10 @@ There is also a [Go edition](go/README.md): the same engine, ported chapter by c
 
 ### Change the game
 
-The rules are in `lib/one/rules.ts` and know nothing about the screen. The tiny pages come from the word lists
-in `lib/one/pages.ts`, and the levels are ten entries in `lib/one/levels.ts`. After a change, `npm run test:game`
-checks that every level and a year of daily puzzles can be won, and in how few taps. New words or a new order
-change every daily puzzle, so do that rarely.
+The crowd and its words are plain text in `lib/one/things.ts`. If the game refuses a word that clearly fits, add it
+there; that is the most useful change you can make. The rules are in `lib/one/rules.ts` and know nothing about the
+screen, and the levels are twelve entries in `lib/one/levels.ts`. `npm run test:game` then checks that every level and
+every day can still be won.
 
 ---
 
@@ -102,7 +104,7 @@ Node test scripts and in your browser.
 
 | Route | What it is |
 |---|---|
-| `/` | The game: levels, the daily puzzle and puzzles without end |
+| `/` | The game: levels, the daily one and the collection |
 | `/book` | The table of contents, the pipeline and the 15-stage build order |
 | `/ch/[slug]` | All 43 chapters, each with its own interactive lab |
 | `/playground` | Query → AST → execution plan → BM25 explanation, with every counter exposed |
@@ -130,8 +132,8 @@ npm run test:dictionaries  # sorted array vs trie vs DAWG vs FST: same language,
 npm run test:engine        # 180 checks — golden corpus, appendix A, boolean algebra,
                            #   codec round-trips, KD/BKD vs full scan, WAND vs exhaustive,
                            #   segment-layout independence, crash recovery, sharding
-npm run test:game          # proves every level and a year of daily puzzles can be won, and
-                           #   that the "fewest taps" shown is really the fewest
+npm run test:game          # proves every level and every day can be won with words
+                           #   the player may use, and in no more than the number shown
 npm run test:labs          # renders all 43 labs, catching runtime errors that a client-only
                            #   component would otherwise hide behind a 200 response
 ```
@@ -158,10 +160,10 @@ app/
   page.tsx              the game
   (book)/               chapters, playground, corpus and tests
 components/
-  one/                  the game: the dots, the round, the menu and the sounds
+  one/                  the game: the crowd, the round, the menu and the sounds
   labs/part01…part13    one lab per chapter, grouped by part, lazily loaded
 lib/
-  one/                  the game's rules, pages, levels and saved scores. No React in the rules
+  one/                  the game's rules, words, levels and saved scores. No React in the rules
   engine/               the search engine. No React, no DOM, independently testable
   chapters.ts           the table of contents as data
 docs/                   the reference manuscript this is built from
@@ -175,7 +177,8 @@ scripts/                the Node test suites
 
 - **Progress stays with the player.** Scores live in the browser's local storage. There is no account, no
   analytics and no server.
-- **Everything is drawn in code.** The dots are a canvas, and the sounds are made with Web Audio when you play.
+- **Everything is drawn in code.** The crowd is a canvas of your
+  device's own emoji, and the sounds are made with Web Audio when you play.
 - **The corpus is deliberately constructed.** 28 documents with repeated terms (TF saturation), wildly varying
   field lengths (length normalisation), a misspelled title — `doc-7` — that only fuzzy search can reach,
   shared prefixes (trie and FST), prices (point index) and coordinates (BKD).

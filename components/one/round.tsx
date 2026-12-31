@@ -1,179 +1,185 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { libraryOf, READABLE, rivals, solve, type Move, type Puzzle } from "@/lib/one/rules";
-import { Field } from "./field";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ALL, judge, known, rivals, solve, staying, suggest, type Move, type Puzzle } from "@/lib/one/rules";
+import { Crowd } from "./crowd";
 import * as sound from "./sound";
 
 const number = (n: number) => n.toLocaleString("en");
-/** Splits a sentence into words and what sits between them. */
-const pieces = (text: string) => text.match(/[\p{L}]+|[^\p{L}]+/gu) ?? [];
+const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 
-function Words({ text, used, onPick, locked, out }: { text: string; used: Set<string>; onPick: (w: string) => void; locked: boolean; out?: boolean }) {
-  const all = pieces(text);
-  return all.map((piece, i) => {
-    if (!/\p{L}/u.test(piece)) return /\s/.test(piece) ? " " : null;
-    const word = piece.toLowerCase(), on = used.has(word);
-    const tail = (all[i + 1] ?? "").trim();
-    const button = <button type="button" className="w" aria-pressed={on} aria-label={out ? `Throw out “${word}”` : undefined} disabled={on} aria-disabled={locked} onClick={() => { if (!locked) onPick(word); }}>{piece}</button>;
-    // A comma or full stop never starts a new line on its own.
-    return <span key={i} className="stay">{button}{tail}</span>;
-  });
-}
-
-/** Counts from the number on screen to the new one, a little after the tap. */
-function Count({ value, delay }: { value: number; delay: number }) {
+/** Runs from the number on screen to the new one while the crowd falls. */
+function Count({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null), shown = useRef(value);
   useEffect(() => {
     const from = shown.current, el = ref.current;
     if (!el) return;
     if (from === value || matchMedia("(prefers-reduced-motion: reduce)").matches) { shown.current = value; el.textContent = number(value); return; }
-    const start = performance.now() + delay;
+    const begin = performance.now() + 350;
     let raf = 0;
     const tick = (now: number) => {
-      const k = Math.max(0, Math.min(1, (now - start) / 720)), n = Math.round(from + (value - from) * (1 - (1 - k) ** 3));
+      const k = Math.max(0, Math.min(1, (now - begin) / 750)), n = Math.round(from + (value - from) * (1 - (1 - k) ** 3));
       shown.current = n;
       el.textContent = number(n);
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, delay]);
+  }, [value]);
   return <span ref={ref} suppressHydrationWarning />;
 }
 
-export type Outcome = { won: boolean; moves: Move[]; trail: number[] };
-type Props = { puzzle: Puzzle; say: string; learn?: string; onDone: (o: Outcome) => void; onAgain: () => void; children: (o: Outcome) => React.ReactNode };
+export type Outcome = { moves: Move[]; trail: number[]; helped: boolean; perfect: boolean };
+type Props = { puzzle: Puzzle; say: string; learn?: string; canNot: boolean; onDone: (o: Outcome) => void; onAgain: () => void; children: (o: Outcome) => React.ReactNode };
 
-export function Round({ puzzle, say, learn, onDone, onAgain, children }: Props) {
-  const lib = libraryOf(puzzle.pages), climb = puzzle.kind === "climb";
-  const page = puzzle.pages[puzzle.target];
+export function Round({ puzzle, say, learn, canNot, onDone, onAgain, children }: Props) {
+  const target = ALL[puzzle.target], first = puzzle.goal === "first";
   const [moves, setMoves] = useState<Move[]>([]);
-  const [locked, setLocked] = useState(false);
-  const [found, setFound] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [not, setNot] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [helped, setHelped] = useState(false);
   const [ended, setEnded] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null), field = useRef<Field | null>(null), timers = useRef<number[]>([]);
+  const [look, setLook] = useState<{ id: number; x: number; y: number } | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), crowd = useRef<Crowd | null>(null), timers = useRef<number[]>([]);
 
-  const others = useMemo(() => rivals(lib, puzzle, moves), [lib, puzzle, moves]);
-  const trail = useMemo(() => [...moves.keys(), moves.length].map((n) => rivals(lib, puzzle, moves.slice(0, n)).length + 1), [lib, puzzle, moves]);
-  const used = useMemo(() => new Set(moves.filter((m) => !m.out).map((m) => m.word)), [moves]);
-  const won = others.length === 0, over = won || moves.length >= puzzle.taps;
-  const readable = !won && others.length <= READABLE;
+  const count = useCallback((m: Move[]) => rivals(puzzle, m).length + 1, [puzzle]);
+  const trail = useMemo(() => [0, ...moves.map((_, i) => i + 1)].map((n) => count(moves.slice(0, n))), [moves, count]);
+  const now = trail.at(-1)!, won = now === 1;
+  const ideas = useMemo(() => suggest(puzzle, moves, typed), [puzzle, moves, typed]);
 
   useEffect(() => {
-    const f = (field.current = new Field(canvas.current!)), waiting = timers.current;
-    f.load(puzzle.pages.length, puzzle.target, puzzle.kind === "climb" ? puzzle.pages.map((p) => lib.score(p.id, [])) : null);
-    return () => { f.destroy(); waiting.forEach(clearTimeout); };
-  }, [puzzle, lib]);
+    const c = (crowd.current = new Crowd(canvas.current!)), waiting = timers.current;
+    c.load(puzzle.crowd.map((id) => ({ id, face: ALL[id].face })), puzzle.target);
+    return () => { c.destroy(); waiting.forEach(clearTimeout); };
+  }, [puzzle]);
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
-  function pick(word: string, out: boolean) {
-    if (locked || over) return;
-    const next = [...moves, { word, out }], after = rivals(lib, puzzle, next).length;
-    setMoves(next);
-    setLocked(true);
-    sound.pluck(moves.length);
-    if (climb) { field.current?.climb(puzzle.pages.map((p) => lib.score(p.id, next))); sound.rise(); }
-    else if (after === others.length) sound.thud();
-    else { field.current?.keep(lib.left(next)); sound.rain(others.length - after); }
-    const win = after === 0, last = win || next.length >= puzzle.taps;
-    if (win) later(1250, () => { setFound(true); field.current?.win(); sound.found(); });
-    if (!last) { later(780, () => setLocked(false)); return; }
-    later(win ? 2150 : 1700, () => {
-      if (!win) sound.missed();
+  const say2 = (text: string) => { setNote(text); sound.no(); crowd.current?.shake(); };
+
+  function enter(word: string, help = false) {
+    if (busy || won || !word) return;
+    const move = { word, not }, verdict = judge(puzzle, moves, move);
+    setLook(null);
+    if (verdict !== "ok") {
+      say2(verdict === "banned" ? `“${word}” is not allowed this time.` : verdict === "unknown" ? `Nobody here has “${word}”. Try another word.` : verdict === "used" ? `You already used “${word}”.`
+        : not ? `But “${word}” fits the ${target.name}. It would have to go.` : `The ${target.name} doesn’t have “${word}”. It would have to go too.`);
+      setTyped("");
+      return;
+    }
+    const next = [...moves, move], ids = staying(puzzle, next), left = count(next), gone = staying(puzzle, moves).length - ids.length;
+    setMoves(next); setTyped(""); setNot(false); setBusy(true);
+    if (help) setHelped(true);
+    setNote(left === 1 ? "" : gone === 0 ? `Everyone here has “${word}” too.` : left <= 6 ? "What sets yours apart?" : left <= 25 ? "Look who is left. What are they not?" : "");
+    sound.go(moves.length); sound.tumble(gone); if (left > 1) sound.hop(ids.length);
+    crowd.current?.keep(ids, new Map(first && ids.length <= 15 ? ids.map((id) => [id, number(ALL[id].likes)]) : []));
+    if (left > 1) { later(800, () => setBusy(false)); return; }
+    later(1350, () => { sound.found(); crowd.current?.win(); });
+    later(2300, () => {
       setEnded(true);
-      onDone({ won: win, moves: next, trail: [...trail, after + 1] });
+      onDone({ moves: next, trail: [...trail, left], helped: helped || help, perfect: !helped && !help && next.length <= puzzle.par });
     });
   }
 
-  const last = moves.at(-1), before = trail.at(-2) ?? 0, now = trail.at(-1)!;
-  let line = say;
-  if (last && !won) {
-    const n = number(lib.count(last.word));
-    if (climb) line = `“${last.word}” is on ${n} pages, so it lifts ${lib.count(last.word) > 60 ? "a little" : "a lot"}.`;
-    else if (now === before) line = before === puzzle.pages.length ? `Every page has “${last.word}”. Nothing fell.` : `Every page left has “${last.word}” too. Nothing fell.`;
-    else if (last.out) line = `Every page with “${last.word}” is out.`;
-    else if (moves.length > 1 && now > before * 0.45) line = `“${last.word}” is on ${n} pages, but most of these had it too.`;
-    else line = `“${last.word}” is on ${n} of ${number(puzzle.pages.length)} pages.`;
+  function hint() {
+    const left = staying(puzzle, moves);
+    const best = solve({ ...puzzle, crowd: left, banned: [...puzzle.banned, ...moves.map((m) => m.word)] }, 1, 2)?.[0];
+    if (best) { setNot(false); enterHint(best); }
   }
-  const left = puzzle.taps - moves.length;
+  const enterHint = (word: string) => { if (!not) enter(word, true); };
+
+  const press = (k: string) => { sound.key(); setNote(""); setLook(null); setTyped((t) => (k === "back" ? t.slice(0, -1) : t.length < 14 ? t + k : t)); };
+
+  // A real keyboard works too: letters, Backspace, Enter, and minus for "not".
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || ended || busy || document.querySelector("dialog[open]")) return;
+      if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase());
+      else if (e.key === "Backspace") press("back");
+      else if (e.key === "-" && canNot) setNot((n) => !n);
+      else if (e.key === "Enter" && typed && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); enter(known(typed) ? typed : ideas[0] ?? typed); }
+    };
+  });
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => keys.current(e);
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+  }, []);
+
+  function touch(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (busy || won) return;
+    const box = e.currentTarget.getBoundingClientRect(), hit = crowd.current?.at(e.clientX - box.left, e.clientY - box.top) ?? null;
+    if (hit) sound.key();
+    setLook(hit);
+  }
+  const seen = look && ALL[look.id];
 
   return (
-    <div className={`round ${puzzle.kind}${ended ? " ended" : ""}${readable ? " few" : ""}`}>
-      <div className="count" aria-live="polite">
-        <b className={found ? "win" : undefined}>{climb && <i>#</i>}<Count value={now} delay={climb ? 420 : 520} /></b>
-        <small>{climb ? (found ? "at the very top" : "from the top") : found ? "page left. Found it!" : "pages left"}</small>
+    <div className={`round${ended ? " ended" : ""}`}>
+      <div className="goal">
+        <span className="face" aria-hidden="true">{target.face}</span>
+        <div>
+          <h2>{first ? `Get the ${target.name} to the front` : `Down to the ${target.name}`}</h2>
+          <p>{first && <>{number(target.likes)} likes. </>}Don’t say {puzzle.banned.map((w, i) => <span key={w}>{i > 0 && ", "}<s>{w}</s></span>)}</p>
+        </div>
+        <b aria-live="polite" aria-label={first ? `Number ${now} in line` : `${now} left`}><Count value={now} /><small>{first ? "in line" : "left"}</small></b>
       </div>
-      <div className="field">
-        <canvas ref={canvas} aria-hidden="true" />
-        {readable && (
-          <ul key={moves.length} className="rivals">
-            {others.slice(0, READABLE).map((id) => (
-              <li key={id}>
-                {climb && <em>{number(puzzle.pages[id].likes)} likes</em>}
-                {!climb && puzzle.canThrow && !over
-                  ? <Words text={puzzle.pages[id].text} used={used} locked={locked} out onPick={(w) => pick(w, !lib.has(w, puzzle.target))} />
-                  : pieces(puzzle.pages[id].text).map((t, i) => used.has(t.toLowerCase()) ? <mark key={i}>{t}</mark> : t)}
-              </li>
-            ))}
-          </ul>
+
+      <div className="crowd">
+        <canvas ref={canvas} onPointerDown={touch} role="img" aria-label={now <= 12 ? `Left: ${staying(puzzle, moves).map((id) => ALL[id].name).join(", ")}` : `A crowd of ${now}`} />
+        {seen && (
+          <p className={`look${look.y < 96 ? " under" : ""}`} style={{ "--x": `${look.x}px`, "--y": `${look.y}px` } as React.CSSProperties}>
+            <b>{seen.name}</b> {look.id === puzzle.target ? "That’s yours. You find the words." : seen.words.filter((w) => !seen.names.includes(w)).slice(0, 9).join(", ")}
+          </p>
         )}
       </div>
-      {!ended ? (
-        <div className="hand">
-          <p className="say" aria-live="polite" key={won ? "won" : moves.length}>{won ? "" : line}</p>
-          <div className="page">
-            {climb && <em>Your page, {number(page.likes)} likes</em>}
-            <p><Words text={page.text} used={used} locked={locked || over} onPick={(w) => pick(w, false)} /></p>
+
+      {ended ? (
+        <Result puzzle={puzzle} moves={moves} trail={trail} helped={helped} learn={learn} onAgain={onAgain}>
+          {children({ moves, trail, helped, perfect: !helped && moves.length <= puzzle.par })}
+        </Result>
+      ) : (
+        <div className={`desk${not ? " not" : ""}`}>
+          <div className="line">
+            {moves.map((m) => <span key={m.word} className={m.not ? "used out" : "used"}>{m.not && "not "}{m.word}</span>)}
+            <span className="typing" aria-live="polite">{not && <em>not </em>}{typed}<i /></span>
           </div>
-          <div className="taps" role="img" aria-label={`${left} taps left`}>
-            {Array.from({ length: puzzle.taps }, (_, i) => <i key={i} className={i < moves.length ? "gone" : undefined} />)}
-            <span>{left === 1 ? "last tap" : `${left} taps left`}</span>
+          <div className="ideas">
+            {typed && ideas.map((w) => <button key={w} type="button" disabled={busy} onClick={() => enter(w)}>{w}</button>)}
+            {typed && !ideas.length && <p>Nobody here has a word like that.</p>}
+            {!typed && !won && <p key={note + moves.length}>{note || (moves.length ? "Another word that fits." : say)}</p>}
+            {!typed && !won && moves.length > 0 && <button type="button" className="hint" disabled={busy || not} onClick={hint}>Help</button>}
+          </div>
+          <div className="keys">
+            {ROWS.map((row, i) => (
+              <div key={row}>
+                {i === 2 && canNot && <button type="button" className="wide" aria-pressed={not} onClick={() => { sound.key(); setNot(!not); }}>not</button>}
+                {[...row].map((k) => <button key={k} type="button" onClick={() => press(k)}>{k}</button>)}
+                {i === 2 && <button type="button" className="wide" aria-label="Delete the last letter" onClick={() => press("back")}>⌫</button>}
+              </div>
+            ))}
           </div>
         </div>
-      ) : (
-        <Result puzzle={puzzle} moves={moves} trail={trail} won={won} learn={learn} onAgain={onAgain}>{children({ won, moves, trail })}</Result>
       )}
     </div>
   );
 }
 
-function Result({ puzzle, moves, trail, won, learn, onAgain, children }: { puzzle: Puzzle; moves: Move[]; trail: number[]; won: boolean; learn?: string; onAgain: () => void; children: React.ReactNode }) {
-  const lib = libraryOf(puzzle.pages), climb = puzzle.kind === "climb", n = moves.length;
-  const perfect = won && n <= puzzle.best;
-  const best = useMemo(() => solve(lib, puzzle, puzzle.best)[0], [lib, puzzle]);
-  const [peek, setPeek] = useState(false);
-  const most = Math.max(...moves.map((m) => lib.count(m.word)));
-  const more = trail.at(-1)! - 1;
+function Result({ puzzle, moves, trail, helped, learn, onAgain, children }: { puzzle: Puzzle; moves: Move[]; trail: number[]; helped: boolean; learn?: string; onAgain: () => void; children: React.ReactNode }) {
+  const n = moves.length, name = ALL[puzzle.target].name;
+  const title = helped ? `You found the ${name}` : n === 1 ? "One word! Hole in one!" : n <= puzzle.par ? `${n} words. Superb!` : `Found in ${n} words`;
   return (
     <section className="result" aria-live="polite">
-      <h2>{!won ? (more === 1 ? "One page short!" : climb ? `${number(more)} still above you` : `${number(more)} pages too many`) : perfect ? (n === 1 ? "One tap. Perfect." : `${n} taps. Unbeatable.`) : `Found in ${n} taps`}</h2>
-      {won && !perfect && <p className="dare">It can be done in {puzzle.best}.</p>}
-      <table>
-        <caption>{climb ? "How far each word lifted you" : "The list for each word you tapped"}</caption>
-        <tbody>
-          {moves.map((m) => {
-            const count = lib.count(m.word), share = climb ? lib.worth(m.word) / 6 : count / most;
-            return (
-              <tr key={m.word} className={m.out ? "out" : undefined}>
-                <th scope="row">{m.out ? "without " : ""}{m.word}</th>
-                <td><i style={{ width: `${Math.max(2, Math.min(100, share * 100))}%` }} /></td>
-                <td>{climb ? `on ${number(count)} ${count === 1 ? "page" : "pages"}` : `${number(count)} ${count === 1 ? "page" : "pages"}`}</td>
-              </tr>
-            );
-          })}
-          {won && !climb && <tr className="both"><th scope="row">{n > 1 ? "all together" : "yours"}</th><td><i style={{ width: "2%" }} /></td><td>1 page</td></tr>}
-        </tbody>
-      </table>
-      {won && learn && <p className="learn">{learn}</p>}
-      {!perfect && peek && best && <p className="learn">{best.map((m) => `${m.out ? "without " : ""}“${m.word}”`).join(", then ")}.</p>}
-      <div className="acts">
-        {!won && <button type="button" className="big" onClick={onAgain}>Try again</button>}
-        {children}
-        {won && !perfect && <button type="button" onClick={onAgain}>Try for {puzzle.best}</button>}
-        {!perfect && !peek && <button type="button" onClick={() => setPeek(true)}>Show me how</button>}
-      </div>
+      <h2>{title}</h2>
+      {(helped || n > puzzle.par) && <p>{helped ? "With a little help." : `It can be done in ${puzzle.par}.`}</p>}
+      <ol>
+        {moves.map((m, i) => <li key={m.word}><span className={m.not ? "used out" : "used"}>{m.not && "not "}{m.word}</span><i style={{ width: `${Math.max(3, Math.sqrt(trail[i + 1] / trail[0]) * 100)}%` }} /><b>{number(trail[i + 1])}</b></li>)}
+      </ol>
+      {learn && <p className="learn">{learn}</p>}
+      <div className="acts">{children}{(helped || n > puzzle.par) && <button type="button" onClick={onAgain}>Do it better</button>}</div>
     </section>
   );
 }

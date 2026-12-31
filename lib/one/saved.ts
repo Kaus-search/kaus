@@ -2,10 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-/** What this browser remembers: best taps per level, days played, and whether sound is on. */
-export type Saved = { levels: Record<number, number>; days: Record<number, number[]>; more: number; muted: boolean };
+/** What this browser remembers: fewest words per level, the crowd's size after each word of a day, who was found. */
+export type Saved = { levels: Record<number, number>; days: Record<number, number[]>; found: string[]; turn: number; muted: boolean };
 
-const KEY = "down-to-one", EMPTY: Saved = { levels: {}, days: {}, more: 0, muted: false };
+const KEY = "down-to-one-crowd", EMPTY: Saved = { levels: {}, days: {}, found: [], turn: 0, muted: false };
 let current: Saved | null = null;
 const listeners = new Set<() => void>();
 

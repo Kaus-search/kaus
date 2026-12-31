@@ -2,16 +2,16 @@
 
 import { isMuted } from "@/lib/one/saved";
 
-let ctx: AudioContext | null = null, out: GainNode | null = null;
+let ctx: AudioContext | null = null, out: AudioNode | null = null;
 
 function ready() {
   if (typeof window === "undefined" || !("AudioContext" in window) || isMuted()) return false;
   if (!ctx) {
     ctx = new AudioContext();
-    out = ctx.createGain();
-    out.gain.value = 0.7;
-    const soft = ctx.createDynamicsCompressor();
-    out.connect(soft).connect(ctx.destination);
+    const soft = ctx.createDynamicsCompressor(), gain = ctx.createGain();
+    gain.gain.value = 0.7;
+    gain.connect(soft).connect(ctx.destination);
+    out = gain;
   }
   if (ctx.state === "suspended") void ctx.resume();
   return true;
@@ -22,7 +22,7 @@ function note(freq: number, at: number, length: number, volume: number, type: Os
   osc.frequency.setValueAtTime(freq, t);
   if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(freq * bend, t + length);
   gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(volume, t + 0.006);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.005);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
   osc.connect(gain).connect(out!);
   osc.start(t);
@@ -30,28 +30,24 @@ function note(freq: number, at: number, length: number, volume: number, type: Os
 }
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
 
-/** A wooden pluck that climbs the scale with every tap. */
-export function pluck(step: number) {
-  if (!ready()) return;
-  const f = SCALE[Math.min(step * 2, 8)];
-  note(f, 0, 0.5, 0.22, "triangle"); note(f * 2, 0, 0.25, 0.08);
-}
-/** Pages falling: a shower of small notes, more of them the more pages go. */
-export function rain(count: number, delay = 0.3) {
+export function key() { if (ready()) note(520, 0, 0.04, 0.06, "triangle", 0.8); }
+export function go(step: number) { if (ready()) { note(SCALE[Math.min(step * 2, 8)], 0, 0.4, 0.2, "triangle"); note(SCALE[Math.min(step * 2, 8)] * 2, 0.05, 0.3, 0.08); } }
+/** The crowd leaving: a tumble of falling pops, longer when more of them go. */
+export function tumble(count: number, delay = 0.35) {
   if (!count || !ready()) return;
-  const drops = Math.min(26, 2 + Math.round(Math.sqrt(count)));
-  for (let i = 0; i < drops; i++) {
-    const k = i / drops;
-    note(SCALE[Math.max(0, 9 - Math.floor(k * 9))] * (i % 3 ? 2 : 1), delay + k * 0.6 + (i % 4) * 0.012, 0.16, 0.05 * (1 - k * 0.5));
+  const pops = Math.min(30, 2 + Math.round(Math.sqrt(count) * 1.4));
+  for (let i = 0; i < pops; i++) {
+    const k = i / pops;
+    note(620 - 360 * k + ((i * 97) % 90), delay + k * 0.75, 0.12, 0.075, "sine", 0.5);
   }
 }
-export function rise(delay = 0.2) {
+/** Those who stay, jumping up one after the other. */
+export function hop(count: number, delay = 1.1) {
   if (!ready()) return;
-  for (let i = 0; i < 8; i++) note(SCALE[i], delay + i * 0.055, 0.22, 0.06, "triangle");
+  for (let i = 0; i < Math.min(8, count); i++) note(SCALE[2 + i], delay + i * 0.07, 0.2, 0.08, "triangle", 1.15);
 }
-export function thud() { if (ready()) note(130, 0, 0.28, 0.25, "sine", 0.6); }
-export function found(delay = 0) {
+export function no() { if (ready()) { note(210, 0, 0.12, 0.16, "triangle", 0.85); note(170, 0.12, 0.2, 0.16, "triangle", 0.8); } }
+export function found() {
   if (!ready()) return;
-  [262, 330, 392, 523, 659].forEach((f, i) => { note(f, delay + i * 0.07, 1.5, 0.11, "triangle"); note(f * 2, delay + i * 0.07, 0.9, 0.03); });
+  [392, 523, 659, 784, 1047].forEach((f, i) => { note(f, i * 0.08, 0.9, 0.13, "triangle"); note(f * 1.5, i * 0.08, 0.5, 0.03); });
 }
-export function missed() { if (ready()) { note(330, 0, 0.35, 0.12, "triangle"); note(247, 0.2, 0.7, 0.12, "triangle"); } }
