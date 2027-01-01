@@ -10,15 +10,15 @@ import {
   printableAscii,
   toHex,
   type ByteRegion,
-} from "@/lib/kaus/codec";
-import { CORPUS } from "@/lib/kaus/corpus";
+} from "@/lib/engine/codec";
+import { CORPUS } from "@/lib/engine/corpus";
 import {
-  KausEngine,
+  SegmentEngine,
   SEGMENT_FORMAT_VERSION,
   verifyFile,
   type Segment,
-} from "@/lib/kaus/segments";
-import { comparePatterns, MappedFile, PAGE_SIZE, PATTERN_NOTES } from "@/lib/kaus/mmap";
+} from "@/lib/engine/segments";
+import { comparePatterns, MappedFile, PAGE_SIZE, PATTERN_NOTES } from "@/lib/engine/mmap";
 import { demoIndex } from "@/lib/demo";
 import {
   Badge, Bar, Button, Callout, EmptyState, Grid, KeyValue, Mono, Panel, Segmented,
@@ -32,7 +32,7 @@ import {
 
 function useEngine() {
   const [, force] = useState(0);
-  const [engine] = useState(() => new KausEngine({ segmentsPerTier: 3, maxMergeAtOnce: 4 }));
+  const [engine] = useState(() => new SegmentEngine({ segmentsPerTier: 3, maxMergeAtOnce: 4 }));
   const rerender = useCallback(() => force((n) => n + 1), []);
   return { engine, rerender };
 }
@@ -278,7 +278,7 @@ function HexView({
 
 export function Ch24() {
   const [engine] = useState(() => {
-    const e = new KausEngine();
+    const e = new SegmentEngine();
     e.indexAll(CORPUS.slice(0, 4));
     e.refresh();
     e.commit();

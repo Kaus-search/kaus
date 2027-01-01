@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"sort"
 
-	"kaus-go/internal/model"
+	"searchbook/internal/model"
 )
 
 // PointIndex maps numeric field values to document ids, kept sorted for

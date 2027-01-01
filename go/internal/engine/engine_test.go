@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"kaus-go/internal/querydsl"
+	"searchbook/internal/querydsl"
 )
 
 // newSeeded loads the real demo corpus exported from the TypeScript edition.

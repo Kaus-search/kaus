@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import {
   ANALYZER_PRESETS, analyze, DEFAULT_ANALYZER, KEYWORD_ANALYZER,
   type AnalyzerConfig, type CharFilterName, type StemmerName, type TokenizerName,
-} from "@/lib/kaus/analyzer";
-import { MAPPING } from "@/lib/kaus/corpus";
-import { CORPUS } from "@/lib/kaus/corpus";
+} from "@/lib/engine/analyzer";
+import { MAPPING } from "@/lib/engine/corpus";
+import { CORPUS } from "@/lib/engine/corpus";
 import { demoContext, demoIndex } from "@/lib/demo";
-import { parseQueryString } from "@/lib/kaus/parser";
-import { search } from "@/lib/kaus/query";
+import { parseQueryString } from "@/lib/engine/parser";
+import { search } from "@/lib/engine/query";
 import { CHAPTERS, QUESTION_TO_STRUCTURE } from "@/lib/chapters";
 import {
   Badge, Bar, Button, Callout, EmptyState, Grid, KeyValue, Mono, Panel, Segmented,
@@ -466,7 +466,7 @@ export function Ch02() {
             const stats = index.fieldStats(field);
             const max = index.fieldStats("body").vocabularySize;
             return (
-              <div key={field} className="flex items-center gap-3">
+              <div key={field} className="flex flex-wrap items-center gap-x-3">
                 <span className="w-[110px] shrink-0 font-mono text-[12px] text-muted">{field}</span>
                 <Bar value={stats.vocabularySize} max={max} width={220} />
                 <span className="font-mono text-[11.5px] tabular-nums text-ink">

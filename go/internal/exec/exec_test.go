@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"kaus-go/internal/index"
-	"kaus-go/internal/model"
+	"searchbook/internal/index"
+	"searchbook/internal/model"
 )
 
 // buildIndex loads a tiny corpus so iterators run against real postings.

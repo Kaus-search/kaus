@@ -1,6 +1,6 @@
 data/
 docs/
 probe/
-kausd
+searchd
 *.test
 .DS_Store

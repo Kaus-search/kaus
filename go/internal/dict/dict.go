@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"kaus-go/internal/fuzzy"
+	"searchbook/internal/fuzzy"
 )
 
 // Dictionary is a sorted, deduplicated list of terms.

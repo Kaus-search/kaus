@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Explanation } from "@/lib/kaus/types";
+import type { Explanation } from "@/lib/engine/types";
 
 // ---------------------------------------------------------------------------
 // Layout primitives
@@ -36,7 +36,7 @@ export function Panel({
             {title && <h3 className="text-[13px] font-semibold tracking-tight text-ink">{title}</h3>}
             {subtitle && <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{subtitle}</p>}
           </div>
-          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       <div className={dense ? "p-3" : "p-4"}>{children}</div>

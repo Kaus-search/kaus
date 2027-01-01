@@ -1,10 +1,9 @@
-import type { CSSProperties } from "react";
 import { PlaygroundClient } from "@/components/playground-client";
-import { Reveal, SectionKicker, BeamSweep } from "@/components/cinema";
+import { Reveal } from "@/components/motion";
 
 export const metadata = {
   title: "Search playground",
-  description: "The whole Kaus engine on one page: query parsing, execution plan, BM25 explanations and the real work each query does.",
+  description: "The whole engine on one page: query parsing, execution plan, BM25 explanations and the real work each query does.",
 };
 
 export default function PlaygroundPage() {
@@ -12,12 +11,9 @@ export default function PlaygroundPage() {
     <div className="mx-auto max-w-[1480px] px-4 py-6 lg:px-8 lg:py-8">
       <Reveal>
         <header className="relative mb-6 overflow-hidden rounded-xl border border-edge bg-raised px-5 py-4 shadow-[var(--shadow)]">
-          <BeamSweep duration={8} />
           <div className="relative">
-            <SectionKicker>feature presentation · the whole engine</SectionKicker>
             <h1
-              className="cine-rise mt-3 text-[26px] font-bold leading-tight tracking-tight text-ink lg:text-[30px]"
-              style={{ "--rise-delay": "80ms", "--rise-y": "14px" } as CSSProperties}
+              className="book-h1"
             >
               Search playground
             </h1>

@@ -1,13 +1,13 @@
 services:
-  kaus:
+  search:
     build: .
-    image: kaus-go:latest
+    image: search-engines-book-go:latest
     ports:
       - "8080:8080"
     volumes:
       # Snapshots written on shutdown land here and survive container removal.
-      - kaus-data:/data
+      - search-data:/data
     restart: unless-stopped
 
 volumes:
-  kaus-data:
+  search-data:

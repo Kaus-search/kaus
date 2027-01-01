@@ -1,32 +1,52 @@
-# Kaus
+# The Search Engines Book
 
-A working search engine, built from first principles, with an interactive lab for every chapter of
-*[Kaus — Building a Search Engine from First Principles](docs/kaus-building-a-search-engine.md)*.
+**Find three apples. Tap them. Pop.**
 
-Inverted index, BM25, Levenshtein automata, FSTs, BKD trees, a byte-level segment format, and a cluster you
-can break — all implemented in TypeScript, all running in the browser.
+![Playing Pick Three: animals ask for coloured things in a heap, then one button sorts the whole heap into a table](docs/images/preview.gif)
 
-## Why Kaus?
+Pick Three is a small game about how search works. Animals come and ask for things, and the things are in a big
+heap. Tap three of what someone asks for, and they go home happy. There are no rules to read and nothing to type.
 
-**Kaus** is inspired by the Kaus star names in Sagittarius. The name comes from the Arabic *qaws*, meaning “bow” — a useful metaphor for search: aim a query at the right information.
+The heap gets bigger and finding gets harder, until you are given a button that sorts it. Then finding is a glance.
+That is what a search engine does before you ever ask it anything, and by then you have felt why. There are sixteen
+levels, and they go on after that. No sign-up, nothing to install.
 
-The project keeps the same first-principles method: build the simple version, discover the bottleneck, then replace one component at a time until the reason for the advanced structure becomes obvious.
+### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
+| Levels | You | and find out |
+|---|---|---|
+| 1 to 4 | rummage through a growing heap | that looking at everything gets slow |
+| 5 to 7 | sort the heap with one tap, then do without | what an index is: sort first, then find |
+| 8 | press search, and it fetches what is missing | that a search goes straight to the right pile |
+| 9 to 11 | find a *blue balloon* among blue things and balloons | how a search for two words looks where they meet |
+| 13 to 15 | bring only the three most liked | how search decides what comes first |
+| 12 and 16 | do it all for a long line of customers | that you now know how search works |
 
-**Nothing on the site is a recorded result.** Every number is computed on load by the same engine the chapter
-is describing. Change a slider and the arithmetic underneath it changes with you.
+It is made by the people building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
+
+## Then open the hood
+
+Behind the game is a complete search engine in TypeScript and a
+[43-chapter book](docs/search-engines-book.md) with a working lab for every chapter: inverted index, BM25,
+Levenshtein automata, FSTs, BKD trees, a byte-level segment format, and a cluster you can break.
+**Nothing is a recorded result.** Change a slider and the arithmetic underneath changes with you.
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # typecheck + the full differential test suite
+npm test         # typecheck, the game, and the full differential test suite
 ```
 
-> **Go edition:** the same engine, ported chapter-by-chapter to Go as a runnable HTTP server — see [`go/README.md`](go/README.md).
+There is also a [Go edition](go/README.md): the same engine, ported chapter by chapter to a small HTTP server.
+
+### Change the game
+
+The levels and the things in them are plain lists in `lib/heap/rules.ts`, which knows nothing about the screen. The
+heap you can touch is `components/heap/heap.ts`. `npm run test:game` checks that every level can be won.
 
 ---
 
-## The idea
+## The method
 
 > Build the simple version → discover the bottleneck → replace one component → understand why the advanced
 > structure exists.
@@ -48,7 +68,7 @@ difference:
 
 ## What is actually implemented
 
-`lib/kaus/` is a search engine with no dependency on React or the DOM. It is the same code that runs in the
+`lib/engine/` is a search engine with no dependency on React or the DOM. It is the same code that runs in the
 Node test scripts and in your browser.
 
 | Chapter | Implementation | File |
@@ -84,11 +104,12 @@ Node test scripts and in your browser.
 
 | Route | What it is |
 |---|---|
-| `/` | The two jobs of a search engine, the question→structure table, and the 15-stage build order |
+| `/` | The game: levels, the daily one and the collection |
+| `/book` | The table of contents, the pipeline and the 15-stage build order |
 | `/ch/[slug]` | All 43 chapters, each with its own interactive lab |
-| `/playground` | The whole engine on one page: query → AST → execution plan → BM25 explanation, with every counter exposed |
+| `/playground` | Query → AST → execution plan → BM25 explanation, with every counter exposed |
 | `/corpus` | Every document, field, mapping and term in the index the labs share |
-| `/tests` | Chapter 42's differential suite, running live in your browser |
+| `/tests` | The differential suite, running live in your browser |
 
 ---
 
@@ -111,6 +132,8 @@ npm run test:dictionaries  # sorted array vs trie vs DAWG vs FST: same language,
 npm run test:engine        # 180 checks — golden corpus, appendix A, boolean algebra,
                            #   codec round-trips, KD/BKD vs full scan, WAND vs exhaustive,
                            #   segment-layout independence, crash recovery, sharding
+npm run test:game          # proves every level and every day can be won with words
+                           #   the player may use, and in no more than the number shown
 npm run test:labs          # renders all 43 labs, catching runtime errors that a client-only
                            #   component would otherwise hide behind a 200 response
 ```
@@ -134,18 +157,17 @@ A further 237 checks run in the browser at `/tests`.
 
 ```
 app/
-  page.tsx              overview
-  ch/[slug]/page.tsx    all 43 chapters, statically generated
-  playground/           the flagship search UI
-  corpus/               documents, fields and terms
-  tests/                the differential suite
+  page.tsx              the game
+  (book)/               chapters, playground, corpus and tests
 components/
+  one/                  the game: the crowd, the round, the menu and the sounds
   labs/part01…part13    one lab per chapter, grouped by part, lazily loaded
-  ui.tsx                shared primitives
 lib/
-  kaus/               the engine — no React, no DOM, independently testable
+  one/                  the game's rules, words, levels and saved scores. No React in the rules
+  engine/               the search engine. No React, no DOM, independently testable
   chapters.ts           the table of contents as data
 docs/                   the reference manuscript this is built from
+go/                     the same engine as a small HTTP server
 scripts/                the Node test suites
 ```
 
@@ -153,10 +175,10 @@ scripts/                the Node test suites
 
 ## Notes
 
-- **Pure black and white.** There is no hue anywhere in the stylesheet. State is signalled by fill weight,
-  contrast and the words the components already render (`pass`/`fail`, `✓`/`✗`, `skipped`/`matched`) rather
-  than by colour. Charts use a separate grey ramp, because the state colours are all near-black by design and
-  would otherwise make every bar look identical. Light and dark are the same ramp, inverted.
+- **Progress stays with the player.** Scores live in the browser's local storage. There is no account, no
+  analytics and no server.
+- **Everything is drawn in code.** The crowd is a canvas of your
+  device's own emoji, and the sounds are made with Web Audio when you play.
 - **The corpus is deliberately constructed.** 28 documents with repeated terms (TF saturation), wildly varying
   field lengths (length normalisation), a misspelled title — `doc-7` — that only fuzzy search can reach,
   shared prefixes (trie and FST), prices (point index) and coordinates (BKD).

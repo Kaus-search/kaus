@@ -1,4 +1,4 @@
-// Command kausd is the search server: it loads (or seeds) the corpus,
+// Command searchd is the search server: it loads (or seeds) the corpus,
 // serves the REST API, and shuts down gracefully on SIGINT/SIGTERM.
 package main
 
@@ -15,9 +15,9 @@ import (
 	"syscall"
 	"time"
 
-	"kaus-go/internal/api"
-	"kaus-go/internal/engine"
-	"kaus-go/internal/model"
+	"searchbook/internal/api"
+	"searchbook/internal/engine"
+	"searchbook/internal/model"
 )
 
 func main() {
@@ -61,7 +61,7 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		log.Printf("kausd listening on %s", *addr)
+		log.Printf("searchd listening on %s", *addr)
 		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

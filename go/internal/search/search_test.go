@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"kaus-go/internal/index"
+	"searchbook/internal/index"
 )
 
 func TestIDFKnownValues(t *testing.T) {

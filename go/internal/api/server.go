@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"kaus-go/internal/engine"
-	"kaus-go/internal/model"
-	"kaus-go/internal/querydsl"
+	"searchbook/internal/engine"
+	"searchbook/internal/model"
+	"searchbook/internal/querydsl"
 )
 
 // Server is the HTTP face of one engine node.
@@ -48,7 +48,7 @@ func (s *Server) Handler() http.Handler {
 // ListenAndServe starts the server; graceful shutdown is the caller's job.
 func (s *Server) ListenAndServe(addr string) error {
 	srv := &http.Server{Addr: addr, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second}
-	log.Printf("kausd listening on %s", addr)
+	log.Printf("searchd listening on %s", addr)
 	return srv.ListenAndServe()
 }
 

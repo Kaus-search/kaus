@@ -3,18 +3,18 @@
 import { useMemo, useState } from "react";
 import {
   compareJoinOrders, exhaustiveTopK, rescore, wandTermFromPostings, wandTopK, type WandTerm,
-} from "@/lib/kaus/planner";
-import { bm25, LUCENE_DEFAULTS } from "@/lib/kaus/bm25";
-import { analyzeCacheability, CACHE_LAYERS, LruCache } from "@/lib/kaus/cache";
+} from "@/lib/engine/planner";
+import { bm25, LUCENE_DEFAULTS } from "@/lib/engine/bm25";
+import { analyzeCacheability, CACHE_LAYERS, LruCache } from "@/lib/engine/cache";
 import {
   CONCURRENCY_TRADEOFFS, DEFAULT_POOL, makeRequestStream, simulatePool, type PoolConfig,
-} from "@/lib/kaus/concurrency";
-import { compileScript, SCRIPT_EXAMPLES, SCRIPT_FUNCTIONS, SCRIPT_VARIABLES } from "@/lib/kaus/script";
-import { summarise } from "@/lib/kaus/observability";
-import { pick, randomSequence } from "@/lib/kaus/random";
+} from "@/lib/engine/concurrency";
+import { compileScript, SCRIPT_EXAMPLES, SCRIPT_FUNCTIONS, SCRIPT_VARIABLES } from "@/lib/engine/script";
+import { summarise } from "@/lib/engine/observability";
+import { pick, randomSequence } from "@/lib/engine/random";
 import { demoContext, demoIndex } from "@/lib/demo";
-import { collectAll, search, type Query } from "@/lib/kaus/query";
-import { analyzeToTerms, DEFAULT_ANALYZER } from "@/lib/kaus/analyzer";
+import { collectAll, search, type Query } from "@/lib/engine/query";
+import { analyzeToTerms, DEFAULT_ANALYZER } from "@/lib/engine/analyzer";
 import {
   Badge,
   Bar,

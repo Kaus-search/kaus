@@ -6,16 +6,16 @@
  * is built on first use and then cached for the life of the page.
  */
 
-import { analyzerFor, CORPUS } from "./kaus/corpus";
-import { buildIndex, type InvertedIndex } from "./kaus/inverted-index";
-import { makeSearchContext, type SearchContext } from "./kaus/query";
-import { buildEngine, type KausEngine } from "./kaus/segments";
-import { TermDictionary } from "./kaus/term-dictionary";
-import type { Point2D } from "./kaus/kdtree";
+import { analyzerFor, CORPUS } from "./engine/corpus";
+import { buildIndex, type InvertedIndex } from "./engine/inverted-index";
+import { makeSearchContext, type SearchContext } from "./engine/query";
+import { buildEngine, type SegmentEngine } from "./engine/segments";
+import { TermDictionary } from "./engine/term-dictionary";
+import type { Point2D } from "./engine/kdtree";
 
 let indexCache: InvertedIndex | null = null;
 let contextCache: SearchContext | null = null;
-let engineCache: KausEngine | null = null;
+let engineCache: SegmentEngine | null = null;
 const dictionaryCache = new Map<string, TermDictionary>();
 
 export function demoIndex(): InvertedIndex {
@@ -29,7 +29,7 @@ export function demoContext(): SearchContext {
 }
 
 /** A multi-segment engine, so segment-aware labs have something to look at. */
-export function demoEngine(): KausEngine {
+export function demoEngine(): SegmentEngine {
   if (!engineCache) engineCache = buildEngine(CORPUS, { docsPerSegment: 7 });
   return engineCache;
 }

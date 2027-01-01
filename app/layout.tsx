@@ -1,47 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import { Shell } from "@/components/shell";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
+const sans = Figtree({ variable: "--font-sans-stack", subsets: ["latin"], display: "swap" });
+const one = Bricolage_Grotesque({ variable: "--font-one", subsets: ["latin"], display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-mono-stack", subsets: ["latin"], display: "swap" });
 
-const mono = JetBrains_Mono({
-  variable: "--font-mono-stack",
-  subsets: ["latin"],
-  display: "swap",
-});
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 export const metadata: Metadata = {
-  title: {
-    default: "Kaus — building a search engine from first principles",
-    template: "%s · Kaus",
-  },
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title: { default: "The Search Engines Book", template: "%s · The Search Engines Book" },
   description:
-    "A working search engine you can take apart: inverted index, BM25, Levenshtein automata, FSTs, BKD trees, segments, shards — one interactive lab per chapter.",
+    "Animals ask, you find it in a big heap. Tap three. A small game that shows how search engines work.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${one.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply the stored theme before paint so there is no flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('kaus-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`,
           }}
         />
       </head>
-      <body className={`${inter.variable} ${mono.variable} antialiased`}>
-        <SmoothScroll />
-        <Shell>{children}</Shell>
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -1,8 +1,8 @@
 package querydsl
 
 import (
-	"kaus-go/internal/dict"
-	"kaus-go/internal/index"
+	"searchbook/internal/dict"
+	"searchbook/internal/index"
 )
 
 // dictFromIndex builds a sorted dictionary from one field's vocabulary. The
