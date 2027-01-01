@@ -2,10 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-/** What this browser remembers: fewest words per level, the crowd's size after each word of a day, who was found. */
-export type Saved = { levels: Record<number, number>; days: Record<number, number[]>; found: string[]; turn: number; muted: boolean };
+/** What this browser remembers: the next level, the stars of each level, and whether sound is on. */
+export type Saved = { level: number; stars: Record<number, number>; muted: boolean };
 
-const KEY = "down-to-one-crowd", EMPTY: Saved = { levels: {}, days: {}, found: [], turn: 0, muted: false };
+const KEY = "heap-game", EMPTY: Saved = { level: 0, stars: {}, muted: false };
 let current: Saved | null = null;
 const listeners = new Set<() => void>();
 
@@ -25,10 +25,3 @@ const subscribe = (f: () => void) => { listeners.add(f); return () => { listener
 /** null while the page is still the one the server sent. */
 export const useSaved = () => useSyncExternalStore(subscribe, read, () => null);
 export const isMuted = () => read().muted;
-
-/** Days in a row, counting back from today or, if today is not played yet, from yesterday. */
-export function streak(days: Record<number, number[]>, today: number) {
-  let d = days[today] ? today : today - 1, n = 0;
-  while (days[d--]) n++;
-  return n;
-}

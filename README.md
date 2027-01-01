@@ -1,24 +1,24 @@
 # The Search Engines Book
 
-**Get everyone out except the owl. You can't say "owl".**
+**Find three apples. Tap them. Pop.**
 
-![Playing Down to One: a crowd of 375 pictures falls away word by word until only the owl is left](docs/images/preview.gif)
+![Playing Pick Three: things are tapped out of a heap, then one button sorts the whole heap into neat piles](docs/images/preview.gif)
 
-Down to One is a small game about how search works. A crowd of 375 everyday things stands on the screen, and one of
-them is yours. Type a word that fits it, and everyone it doesn't fit has to go. Look who is left, think of
-another word, and get down to one. You don't need to know anything about computers.
+Pick Three is a small game about how search works. There is a heap of things, and a picture at the top of what to
+find. Tap three alike and they pop. There is nothing to read and nothing to type.
 
-There are twelve short levels, a new one every day that is the same for everyone, a score to send to friends,
-and a collection of 375 to fill. No sign-up, nothing to install.
+The heap gets bigger and finding gets harder, until you are given a button that sorts it into piles. Then finding is a
+glance. That is what a search engine does before you ever ask it anything, and by then you have felt why. There are
+twelve levels, and they go on after that. No sign-up, nothing to install.
 
 ### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
 | Levels | You | and find out |
 |---|---|---|
-| 1 to 5 | find words that fit yours and hardly anyone else | what an index is, and why rare words do the work |
-| 6 and 7 | throw out words that don't fit, and do without the easy ones | how a search leaves things out |
-| 8, 9 and 11 | get yours to the front of a line ordered by likes | how search decides what comes first |
-| 10 and 12 | do it all with the best words taken | that you now know how search works |
+| 1 to 4 | rummage through a growing heap | that looking at everything gets slow |
+| 5 and 6 | sort the heap with one tap | what an index is: sort first, then find |
+| 8 | press search, and it fetches what is missing | that a search goes straight to the right pile |
+| 7, 9 and 11 | do without the piles again | what the sorting was worth |
 
 It is made by the people building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
 
@@ -39,10 +39,8 @@ There is also a [Go edition](go/README.md): the same engine, ported chapter by c
 
 ### Change the game
 
-The crowd and its words are plain text in `lib/one/things.ts`. If the game refuses a word that clearly fits, add it
-there; that is the most useful change you can make. The rules are in `lib/one/rules.ts` and know nothing about the
-screen, and the levels are twelve entries in `lib/one/levels.ts`. `npm run test:game` then checks that every level and
-every day can still be won.
+The levels and the things in them are plain lists in `lib/heap/rules.ts`, which knows nothing about the screen. The
+heap you can touch is `components/heap/heap.ts`. `npm run test:game` checks that every level can be won.
 
 ---
 

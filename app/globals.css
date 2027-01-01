@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens for the chapters. The game has its own in one.css.
+   Design tokens for the chapters. The game has its own in heap.css.
    State is never signalled by colour alone: labs also print pass/fail, yes/no.
    --------------------------------------------------------------------------- */
 
