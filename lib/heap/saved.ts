@@ -2,10 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-/** What this browser remembers: the next level, the stars of each level, and whether sound is on. */
-export type Saved = { level: number; stars: Record<number, number>; muted: boolean };
+/** What this browser remembers: the next level, the stars of each level, how many were served, and whether sound is on. */
+export type Saved = { level: number; stars: Record<number, number>; served: number; muted: boolean };
 
-const KEY = "heap-game", EMPTY: Saved = { level: 0, stars: {}, muted: false };
+const KEY = "heap-game", EMPTY: Saved = { level: 0, stars: {}, served: 0, muted: false };
 let current: Saved | null = null;
 const listeners = new Set<() => void>();
 

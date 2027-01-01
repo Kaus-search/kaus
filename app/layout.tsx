@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
   title: { default: "The Search Engines Book", template: "%s · The Search Engines Book" },
   description:
-    "Find three alike in a big heap and pop them. A small game that shows how search engines work.",
+    "Animals ask, you find it in a big heap. Tap three. A small game that shows how search engines work.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

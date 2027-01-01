@@ -43,3 +43,8 @@ export function goal() { if (ready()) [5, 7, 9, 10].forEach((k, i) => note(step(
 export function spill() { if (ready()) for (let i = 0; i < 7; i++) note(420 - i * 35, i * 0.05, 0.14, 0.13, "sine", 0.6); }
 export function sorted(kinds: number) { if (ready()) for (let i = 0; i < Math.min(kinds, 13); i++) note(step(i), i * 0.05, 0.22, 0.1, "triangle"); }
 export function win() { if (ready()) [0, 2, 4, 5, 7, 9, 10, 12].forEach((k, i) => { note(step(k), i * 0.085, 0.9, 0.13, "triangle"); note(step(k) * 2, i * 0.085, 0.4, 0.03); }); }
+/** "Not that one": short and soft, never a buzzer. */
+export function no() { if (ready()) { note(220, 0, 0.09, 0.16, "triangle"); note(185, 0.09, 0.14, 0.16, "triangle"); } }
+/** Someone has waited too long. */
+export function cross() { if (ready()) note(300, 0, 0.35, 0.12, "triangle", 0.55); }
+export function hello(i: number) { if (ready()) { note(520 + i * 60, 0, 0.09, 0.07, "sine", 1.3); note(680 + i * 60, 0.09, 0.12, 0.07, "sine", 1.2); } }

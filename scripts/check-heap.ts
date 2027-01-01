@@ -1,34 +1,50 @@
-/** Checks the rules of Pick Three: every level can be won, and nothing is ever lost. */
-import { fetchList, isFull, LEVELS, makeLevel, put, SEARCH_FROM, SLOTS, SORT_FROM, three } from "../lib/heap/rules";
+/** Checks the rules of Pick Three: every level can be won, whatever is tapped first, and nobody asks for what is not there. */
+import { BEST_FROM, bestThree, fetchList, isFull, keyOf, LEVELS, makeLevel, nextWant, put, SEARCH_FROM, SLOTS, SORT_FROM, TABLE_FROM, three, type Item } from "../lib/heap/rules";
+import { seeded } from "../lib/heap/random";
 
 let bad = 0, all = 0;
 const check = (ok: boolean, what: string) => { all++; if (!ok) { bad++; console.error("FAIL", what); } };
+const take = (from: Item[], t: Item) => { from.splice(from.indexOf(t), 1); };
 
 for (let n = 0; n < 300; n++) {
-  const level = makeLevel(n), count = new Map<string, number>();
-  for (const t of level.things) count.set(t, (count.get(t) ?? 0) + 1);
-  check([...count.values()].every((c) => c % 3 === 0), `level ${n + 1}: everything comes in threes`);
-  check(level.goals.every((g) => count.get(g.face) === g.need && g.need <= 6), `level ${n + 1}: what to find is there, at most six of each`);
-  check(new Set(level.goals.map((g) => g.face)).size === level.goals.length && level.goals.length <= 3, `level ${n + 1}: one to three different goals`);
-  check(level.things.length <= 110, `level ${n + 1}: not too many things (${level.things.length})`);
-  check(JSON.stringify(makeLevel(n)) === JSON.stringify(level), `level ${n + 1}: always the same`);
+  const level = makeLevel(n), name = `level ${n + 1}`, count = new Map<string, number>();
+  for (const t of level.things) count.set(keyOf(t), (count.get(keyOf(t)) ?? 0) + 1);
+  const asked = new Map<string, number>();
+  for (const c of level.customers) asked.set(keyOf(c.want), (asked.get(keyOf(c.want)) ?? 0) + 3);
+  check([...asked].every(([k, c]) => (count.get(k) ?? 0) >= c), `${name}: there is enough of what they ask for`);
+  check(level.things.length <= 110, `${name}: not too many things (${level.things.length})`);
+  check(JSON.stringify(makeLevel(n)) === JSON.stringify(level), `${name}: always the same`);
+  check(level.customers.every((c) => !level.things.some((t) => t.face === c.who)), `${name}: nobody in the line is also in the heap`);
+  if (level.mode === "best") for (const k of count.keys()) { const l = level.things.filter((t) => keyOf(t) === k).map((t) => t.likes); check(new Set(l).size === l.length, `${name}: no two equally liked`); }
 
-  // Play it with the search alone.
-  const goals = level.goals.map((g) => ({ ...g }));
-  let tray: { face: string }[] = [], moves = 0;
-  for (let want = fetchList(goals, tray); want && moves < 200; want = fetchList(goals, tray)) {
-    for (let i = 0; i < want.count; i++, moves++) tray = put(tray, { face: want.face });
-    const done = three(tray);
-    if (done) { tray = tray.filter((t) => !done.includes(t)); goals.find((g) => g.face === done[0].face)!.need -= 3; }
-    check(!isFull(tray), `level ${n + 1}: the tray never fills when you only take what is wanted`);
+  // Serve everyone. The second time, pop things nobody asked for along the way.
+  for (const messy of [false, true]) {
+    const random = seeded(n), left = [...level.things], seats: Item[] = [];
+    let tray: Item[] = [], next = 0, served = 0;
+    const fill = () => { while (seats.length < level.seats && next < level.customers.length) { const w = nextWant(level.customers[next].want, [...left, ...tray], seats.map(keyOf)); if (!w) break; next++; seats.push(w); } };
+    fill();
+    for (let turn = 0; seats.length && turn < 60; turn++) {
+      check(new Set(seats.map(keyOf)).size === seats.length, `${name}: nobody asks for the same at the same time`);
+      if (messy && level.mode !== "best" && random() < 0.4) {
+        const other = left.find((t) => left.filter((o) => keyOf(o) === keyOf(t)).length >= 3 && !seats.some((s) => keyOf(s) === keyOf(t)));
+        if (other) left.filter((o) => keyOf(o) === keyOf(other)).slice(0, 3).forEach((o) => take(left, o));
+      }
+      const want = fetchList(seats, tray)!, found = level.mode === "best" ? bestThree(left, want.want) : left.filter((t) => keyOf(t) === keyOf(want.want)).slice(0, want.count);
+      check(found.length === want.count, `${name}: what they ask for is there`);
+      for (const t of found) { take(left, t); tray = put(tray, t); }
+      const done = three(tray);
+      check(!!done && !isFull(tray), `${name}: three alike go to who asked`);
+      if (!done) break;
+      tray = tray.filter((t) => !done.includes(t)); seats.splice(seats.findIndex((s) => keyOf(s) === keyOf(done[0])), 1); served++;
+      fill();
+    }
+    check(messy || served === level.customers.length, `${name}: everyone is served (${served} of ${level.customers.length})`);
   }
-  check(goals.every((g) => g.need === 0), `level ${n + 1}: can be won`);
 }
-check(makeLevel(0).goals[0].face === "🍎" && makeLevel(0).things.length === 9, "the first level is three apples among nine things");
+check(makeLevel(0).customers[0].want.face === "🍎" && makeLevel(0).things.length === 9, "the first level is three apples among nine things");
 check(makeLevel(SORT_FROM).sort && !makeLevel(SORT_FROM - 1).sort, "sorting arrives on its level");
-check(makeLevel(SEARCH_FROM).search && makeLevel(SEARCH_FROM).sort && !makeLevel(SEARCH_FROM - 1).search, "searching arrives on its level");
-check(LEVELS === 12 && SLOTS === 7, "sizes");
-const mixed = ["a", "b", "a", "b", "a"].reduce<{ face: string }[]>((t, face) => put(t, { face }), []);
-check(mixed.map((t) => t.face).join("") === "aaabb" && three(mixed)?.length === 3, "the same kinds sit together");
+check(makeLevel(SEARCH_FROM).search && !makeLevel(SEARCH_FROM - 1).search, "searching arrives on its level");
+check(makeLevel(TABLE_FROM).mode === "tint" && makeLevel(TABLE_FROM).sort && makeLevel(BEST_FROM).mode === "best", "colours and likes arrive on theirs");
+check(LEVELS === 16 && SLOTS === 7, "sizes");
 console.log(`${all - bad}/${all} checks passed`);
 process.exit(bad ? 1 : 0);

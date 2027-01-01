@@ -2,23 +2,25 @@
 
 **Find three apples. Tap them. Pop.**
 
-![Playing Pick Three: things are tapped out of a heap, then one button sorts the whole heap into neat piles](docs/images/preview.gif)
+![Playing Pick Three: animals ask for coloured things in a heap, then one button sorts the whole heap into a table](docs/images/preview.gif)
 
-Pick Three is a small game about how search works. There is a heap of things, and a picture at the top of what to
-find. Tap three alike and they pop. There is nothing to read and nothing to type.
+Pick Three is a small game about how search works. Animals come and ask for things, and the things are in a big
+heap. Tap three of what someone asks for, and they go home happy. There are no rules to read and nothing to type.
 
-The heap gets bigger and finding gets harder, until you are given a button that sorts it into piles. Then finding is a
-glance. That is what a search engine does before you ever ask it anything, and by then you have felt why. There are
-twelve levels, and they go on after that. No sign-up, nothing to install.
+The heap gets bigger and finding gets harder, until you are given a button that sorts it. Then finding is a glance.
+That is what a search engine does before you ever ask it anything, and by then you have felt why. There are sixteen
+levels, and they go on after that. No sign-up, nothing to install.
 
 ### [▶ Play it in your browser](https://seeker-gray-ten.vercel.app)
 
 | Levels | You | and find out |
 |---|---|---|
 | 1 to 4 | rummage through a growing heap | that looking at everything gets slow |
-| 5 and 6 | sort the heap with one tap | what an index is: sort first, then find |
+| 5 to 7 | sort the heap with one tap, then do without | what an index is: sort first, then find |
 | 8 | press search, and it fetches what is missing | that a search goes straight to the right pile |
-| 7, 9 and 11 | do without the piles again | what the sorting was worth |
+| 9 to 11 | find a *blue balloon* among blue things and balloons | how a search for two words looks where they meet |
+| 13 to 15 | bring only the three most liked | how search decides what comes first |
+| 12 and 16 | do it all for a long line of customers | that you now know how search works |
 
 It is made by the people building [Wagon](https://github.com/wagonse/wagon), a search engine in Rust.
 
